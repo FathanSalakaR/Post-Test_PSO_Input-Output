@@ -131,14 +131,17 @@ class AppController {
   _loadClassCodes() {
     try {
       const saved = localStorage.getItem('ltd_class_codes');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Object.assign({}, DEFAULT_CLASS_CODES, parsed);
+      }
     } catch (e) {}
     return Object.assign({}, DEFAULT_CLASS_CODES);
   }
 
   _saveClassCodes(codes) {
-    this.classCodes = codes;
-    localStorage.setItem('ltd_class_codes', JSON.stringify(codes));
+    this.classCodes = Object.assign({}, this.classCodes, codes);
+    localStorage.setItem('ltd_class_codes', JSON.stringify(this.classCodes));
   }
 
   // ============================================================
@@ -174,8 +177,13 @@ class AppController {
       return;
     }
 
-    const expectedCode = (this.classCodes[kelas] || '').toUpperCase();
-    if (codeInput !== expectedCode) {
+    // Muat kode kelas terbaru secara real-time
+    this.classCodes = this._loadClassCodes();
+    const expectedCustom = (this.classCodes[kelas] || '').trim().toUpperCase();
+    const expectedDefault = (DEFAULT_CLASS_CODES[kelas] || '').trim().toUpperCase();
+    const isCodeValid = codeInput && (codeInput === expectedCustom || codeInput === expectedDefault);
+
+    if (!isCodeValid) {
       if (errEl) { errEl.textContent = 'Kode akses post-test tidak sesuai untuk kelas yang dipilih!'; errEl.classList.remove('hidden'); }
       this.sound.playErrorTone ? this.sound.playErrorTone() : this.sound.playTone(220, 'sawtooth', 0.25, 0.15);
       return;

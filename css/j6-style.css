@@ -1,0 +1,400 @@
+/* ==========================================================================
+   OS-QUEST JUDUL 6: Server dan Layanan — Additional Styles
+   ========================================================================== */
+
+.module-switcher-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.module-switch-link {
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #cbd5e1;
+  transition: background 0.2s, color 0.2s;
+}
+
+.module-switch-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.module-switch-link.active {
+  font-weight: 700;
+  background: linear-gradient(135deg, #e95420, #c73e1d);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(233, 84, 32, 0.35);
+}
+
+.level-pills-6 {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.level-score-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 12px;
+  margin-bottom: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.j6-hint-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-hint-materi {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+  color: #fbbf24 !important;
+  font-size: 11px !important;
+}
+
+.btn-hint-jawaban {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+  font-size: 11px !important;
+}
+
+.btn-unlock-all-materi {
+  background: rgba(245, 158, 11, 0.22) !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #fcd34d !important;
+  font-size: 11px !important;
+}
+
+.badge-materi {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+}
+
+/* Inline Analysis / Explanation Box inside Objective */
+.obj-analysis-wrap {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  border-radius: 8px;
+}
+
+.obj-analysis-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+
+.obj-analysis-textarea {
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.4);
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.obj-analysis-textarea:focus {
+  outline: none;
+  border-color: var(--ubuntu-orange);
+}
+
+.obj-analysis-status {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.obj-analysis-status.valid {
+  color: #10b981;
+}
+
+.obj-hint-inline-actions {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.btn-obj-hint-materi {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.btn-obj-hint-jawaban {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+/* MySQL Interactive Prompt */
+.mysql-prompt-box {
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  background: rgba(12, 24, 38, 0.85) !important;
+}
+
+.mysql-badge {
+  background: #0284c7 !important;
+  color: #fff !important;
+}
+
+.mysql-arrow {
+  color: #38bdf8 !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mysql-history {
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #bae6fd;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-bottom: 6px;
+}
+
+/* Editable Virtual Browser Bar & Bookmarks */
+.browser-address-editable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px !important;
+}
+
+.browser-address-editable input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.btn-browser-go {
+  padding: 4px 12px !important;
+  font-size: 11px !important;
+  border-radius: 5px !important;
+}
+
+.browser-bookmarks-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 14px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+}
+
+.bm-label {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.bm-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.bm-chip:hover {
+  background: rgba(233, 84, 32, 0.25);
+  border-color: var(--ubuntu-orange);
+}
+
+/* Level 6 Quiz Panel */
+.quiz-panel-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: rgba(19, 21, 34, 0.96);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.quiz-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: linear-gradient(90deg, rgba(44, 0, 30, 0.9), rgba(30, 27, 46, 0.95));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.quiz-panel-header h2 {
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+
+.quiz-panel-header p {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.quiz-progress-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(233, 84, 32, 0.2);
+  border: 1px solid rgba(233, 84, 32, 0.5);
+  color: #fdba74;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quiz-questions-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quiz-q-card {
+  background: rgba(30, 33, 52, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.quiz-q-card.answered {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.quiz-q-num {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ubuntu-orange);
+  background: rgba(233, 84, 32, 0.14);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.quiz-q-text {
+  font-size: 13.5px;
+  color: #f8fafc;
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+
+.quiz-options-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.quiz-opt-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font-size: 13px;
+  color: #e2e8f0;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.quiz-opt-label:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.quiz-opt-label.selected {
+  background: rgba(233, 84, 32, 0.18);
+  border-color: var(--ubuntu-orange);
+  color: #fff;
+}
+
+.quiz-opt-label input {
+  margin-top: 3px;
+  accent-color: var(--ubuntu-orange);
+}
+
+.quiz-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(15, 17, 28, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.quiz-footer-note {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Certificate 6-level breakdown grid */
+.cert-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+  text-align: left;
+}
+
+.cert-lvl-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+}
+
+.cert-lvl-chip strong {
+  display: block;
+  color: #f8fafc;
+}
+
+.cert-lvl-chip span {
+  color: #10b981;
+  font-weight: 700;
+}
