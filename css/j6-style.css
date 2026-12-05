@@ -198,10 +198,15 @@
   flex: 1;
   background: transparent;
   border: none;
-  color: #e2e8f0;
+  color: #0f172a;
   font-family: var(--font-mono);
   font-size: 12px;
+  font-weight: 500;
   outline: none;
+}
+
+.browser-address-editable input::placeholder {
+  color: #64748b;
 }
 
 .btn-browser-go {

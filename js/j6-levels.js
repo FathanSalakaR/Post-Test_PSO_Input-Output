@@ -244,8 +244,8 @@ const J6_LEVELS = [
     objectives: [
       {
         id: "j6_l1_1",
-        points: 20,
-        desc: "1.1 Persiapan direktori & repository (20 poin): Buat direktori khusus di dalam <code>/var/www/html</code> (mis. <code>lab-teknik-digital</code>), lalu lakukan <code>git clone https://github.com/labtekdigital/Percobaan-Judul6</code> ke dalamnya (dan ubah identitas pada <code>index.html</code> bila perlu).",
+        points: 25,
+        desc: "1.1 Persiapan direktori & repository (25 poin): Buat direktori khusus di dalam direktori web Apache (<code>/var/www/html</code>), kemudian unduh repository GitHub <code>https://github.com/labtekdigital/Percobaan-Judul6</code> ke dalam direktori tersebut.",
         hintMateri: "Struktur direktori Linux; direktori /var/www/html; repository GitHub dan version control; hak akses serta kepemilikan file.",
         hintJawaban: "cd /var/www/html && sudo mkdir lab-teknik-digital && cd lab-teknik-digital && sudo git clone https://github.com/labtekdigital/Percobaan-Judul6",
         check: (vfs, hist) => {
@@ -257,8 +257,8 @@ const J6_LEVELS = [
       },
       {
         id: "j6_l1_2",
-        points: 20,
-        desc: "1.2 Pengelolaan layanan Apache (20 poin): Pastikan Apache terpasang, periksa statusnya (<code>systemctl status apache2</code>), hentikan (<code>stop</code>), lalu jalankan kembali (<code>start</code> / <code>restart</code>).",
+        points: 25,
+        desc: "1.2 Pengelolaan layanan Apache (25 poin): Pastikan layanan web server Apache2 terpasang, periksa status layanannya, hentikan sementara layanan, lalu jalankan kembali layanan tersebut.",
         hintMateri: "Systemd; service management; status, start, stop, dan restart; kondisi aktif dan tidak aktif.",
         hintJawaban: "sudo systemctl status apache2 ; sudo systemctl stop apache2 ; sudo systemctl restart apache2",
         check: (vfs, hist, state) => {
@@ -271,7 +271,7 @@ const J6_LEVELS = [
       {
         id: "j6_l1_3",
         points: 25,
-        desc: "1.3 Pengujian melalui Virtual Browser (25 poin): Periksa IP server (<code>ip addr show</code>), lalu buka <strong>Virtual Browser</strong> dan akses website pada <code>http://192.168.1.50/...</code> hingga halaman tampil.",
+        desc: "1.3 Pengujian melalui Virtual Browser (25 poin): Periksa alamat IP server, lalu buka <strong>Virtual Browser</strong> dan akses website yang telah ditempatkan melalui alamat IP server hingga halaman tampil.",
         hintMateri: "Arsitektur client-server; alamat IP server; HTTP; DocumentRoot; hubungan browser dengan web server.",
         hintJawaban: "Jalankan ip addr show di terminal, lalu klik tombol Virtual Browser dan kunjungi http://192.168.1.50/lab-teknik-digital/Percobaan-Judul6/",
         check: (vfs, hist, state, extra) => {
@@ -281,30 +281,12 @@ const J6_LEVELS = [
       },
       {
         id: "j6_l1_4",
-        points: 20,
-        desc: "1.4 Pengujian respons HTTP menggunakan CURL (20 poin): Jalankan <code>curl -I http://192.168.1.50/...</code> di terminal dan jelaskan arti kode status HTTP yang diperoleh.",
+        points: 25,
+        desc: "1.4 Pengujian respons HTTP melalui terminal (25 poin): Lakukan pemeriksaan header respons HTTP terhadap website melalui terminal hingga memperoleh status berhasil (200 OK).",
         hintMateri: "CURL; HTTP request dan response; HTTP response header; kode status HTTP.",
-        hintJawaban: "curl -I http://192.168.1.50/lab-teknik-digital/Percobaan-Judul6/ — Kode 200 OK berarti permintaan berhasil dan halaman ditemukan.",
-        needsAnalysis: true,
-        analysisPrompt: "Jelaskan arti kode status HTTP yang diperoleh dari hasil curl -I:",
-        analysisKeywords: ['200', 'ok', 'berhasil', 'ditemukan', 'header', '404', 'http', 'sukses'],
-        check: (vfs, hist, state, extra) => {
-          const ranCurl = hist.some(h => h.cmd.includes('curl') && h.cmd.includes('-I') && h.code === 0 && (h.output || '').includes('HTTP/1.1 200'));
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l1_4'], ['200', 'ok', 'berhasil', 'sukses', 'ditemukan', 'header', 'respons'], 1, 20);
-          return ranCurl && essayOk;
-        }
-      },
-      {
-        id: "j6_l1_5",
-        points: 15,
-        desc: "1.5 Analisis hasil pengujian (15 poin): Jelaskan hubungan antara keberhasilan akses website melalui Virtual Browser dengan hasil pemeriksaan <code>curl -I</code>. Apakah keduanya memiliki fungsi yang sama?",
-        hintMateri: "Pengujian dari sisi client; HTTP header; tampilan website; troubleshooting web server.",
-        hintJawaban: "Browser menampilkan tampilan visual halaman web, sedangkan curl -I hanya memeriksa header respons HTTP. Keduanya saling melengkapi untuk troubleshooting.",
-        needsAnalysis: true,
-        analysisPrompt: "Tuliskan analisis hubungan Virtual Browser vs curl -I:",
-        analysisKeywords: ['browser', 'header', 'tampilan', 'curl', 'melengkapi', 'berbeda', 'http', 'visual', 'isi'],
-        check: (vfs, hist, state, extra) => {
-          return _hasKeywords((extra.essays || {})['j6_l1_5'], ['browser', 'header', 'tampilan', 'curl', 'melengkapi', 'berbeda', 'isi', 'respons'], 2, 30);
+        hintJawaban: "curl -I http://192.168.1.50/lab-teknik-digital/Percobaan-Judul6/",
+        check: (vfs, hist) => {
+          return hist.some(h => h.cmd.includes('curl') && h.cmd.includes('-I') && h.code === 0 && (h.output || '').includes('HTTP/1.1 200'));
         }
       }
     ],
@@ -319,25 +301,20 @@ const J6_LEVELS = [
     objectives: [
       {
         id: "j6_l2_1",
-        points: 15,
-        desc: "2.1 Pemeriksaan layanan MySQL (15 poin): Periksa kondisi layanan MySQL (<code>sudo systemctl status mysql</code>) dan jelaskan informasi status yang diperoleh.",
+        points: 20,
+        desc: "2.1 Pemeriksaan layanan MySQL (20 poin): Periksa kondisi layanan database MySQL pada Ubuntu Server untuk memastikan layanan sedang aktif berjalan.",
         hintMateri: "Database server; systemd; status layanan; kondisi operasional service.",
-        hintJawaban: "sudo systemctl status mysql — Status active (running) menunjukkan layanan MySQL sedang berjalan aktif.",
-        needsAnalysis: true,
-        analysisPrompt: "Jelaskan informasi kondisi layanan dari systemctl status mysql:",
-        analysisKeywords: ['active', 'running', 'berjalan', 'aktif', 'pid', 'loaded', 'inactive', 'failed'],
-        check: (vfs, hist, state, extra) => {
-          const ranStatus = hist.some(h => h.cmd.includes('systemctl') && h.cmd.includes('status') && h.cmd.includes('mysql') && h.code === 0);
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l2_1'], ['active', 'running', 'aktif', 'berjalan', 'pid', 'loaded'], 1, 20);
-          return ranStatus && essayOk;
+        hintJawaban: "sudo systemctl status mysql",
+        check: (vfs, hist) => {
+          return hist.some(h => h.cmd.includes('systemctl') && h.cmd.includes('status') && h.cmd.includes('mysql') && h.code === 0);
         }
       },
       {
         id: "j6_l2_2",
-        points: 25,
-        desc: "2.2 Pengelolaan database (25 poin): Masuk ke MySQL (<code>sudo mysql -u root -p</code>), buat database <code>posttest_lab</code> dan tabel <code>inventaris</code> (atribut: <code>id_alat</code> PK, <code>nama_alat</code>, <code>jumlah</code>, <code>kondisi</code>), lalu masukkan minimal 5 data inventaris.",
+        points: 30,
+        desc: "2.2 Pengelolaan database (30 poin): Masuk ke klien MySQL sebagai root, buat database bernama <code>posttest_lab</code> dan tabel <code>inventaris</code> dengan kolom <code>id_alat</code> (Primary Key), <code>nama_alat</code>, <code>jumlah</code>, dan <code>kondisi</code>, lalu masukkan minimal 5 data peralatan.",
         hintMateri: "DBMS; database dan tabel; atribut dan tipe data; primary key; operasi SQL.",
-        hintJawaban: "CREATE DATABASE posttest_lab; USE posttest_lab; CREATE TABLE inventaris (id_alat INT AUTO_INCREMENT PRIMARY KEY, nama_alat VARCHAR(100), jumlah INT, kondisi VARCHAR(20)); INSERT INTO inventaris (nama_alat, jumlah, kondisi) VALUES ('ESP32',10,'Baik'),('Arduino',5,'Baik'),('Multimeter',3,'Baik'),('Osiloskop',2,'Baik'),('Sensor',8,'Baik');",
+        hintJawaban: "sudo mysql -u root -p -> CREATE DATABASE posttest_lab; USE posttest_lab; CREATE TABLE inventaris (id_alat INT AUTO_INCREMENT PRIMARY KEY, nama_alat VARCHAR(100), jumlah INT, kondisi VARCHAR(20)); INSERT INTO inventaris (nama_alat, jumlah, kondisi) VALUES ('ESP32',10,'Baik'),('Arduino',5,'Baik'),('Multimeter',3,'Baik'),('Osiloskop',2,'Baik'),('Sensor',8,'Baik');",
         check: (vfs, hist, state, extra) => {
           const db = extra.mysqlState?.databases?.posttest_lab;
           const tbl = db?.tables?.inventaris;
@@ -349,8 +326,8 @@ const J6_LEVELS = [
       },
       {
         id: "j6_l2_3",
-        points: 20,
-        desc: "2.3 Pengelolaan pengguna database (20 poin): Buat pengguna database baru (<code>CREATE USER</code>) dan berikan hak akses (<code>GRANT</code>) terhadap database <code>posttest_lab</code> serta <code>FLUSH PRIVILEGES;</code>.",
+        points: 25,
+        desc: "2.3 Pengelolaan pengguna database (25 poin): Buat pengguna database baru pada MySQL dan berikan hak akses terhadap database <code>posttest_lab</code>, lalu terapkan perubahan hak akses tersebut.",
         hintMateri: "User MySQL; authentication; privilege; hak akses database.",
         hintJawaban: "CREATE USER 'praktikan'@'localhost' IDENTIFIED BY 'td123'; GRANT ALL PRIVILEGES ON posttest_lab.* TO 'praktikan'@'localhost'; FLUSH PRIVILEGES;",
         check: (vfs, hist, state, extra) => {
@@ -362,27 +339,14 @@ const J6_LEVELS = [
       },
       {
         id: "j6_l2_4",
-        points: 20,
-        desc: "2.4 Pengujian akses database (20 poin): Keluar dari root (<code>EXIT;</code>) lalu uji koneksi menggunakan pengguna baru (<code>mysql -u &lt;user&gt; -p posttest_lab</code>) dan jalankan <code>SELECT * FROM inventaris;</code>.",
+        points: 25,
+        desc: "2.4 Pengujian akses database (25 poin): Keluar dari sesi root MySQL, lalu uji koneksi menggunakan akun pengguna baru tersebut dan tampilkan seluruh isi tabel <code>inventaris</code> pada database <code>posttest_lab</code>.",
         hintMateri: "Koneksi client-server; autentikasi; hak akses; query SQL.",
         hintJawaban: "EXIT; lalu jalankan: mysql -u praktikan -p posttest_lab -e \"SELECT * FROM inventaris;\"",
         check: (vfs, hist) => {
           const connectedNonRoot = hist.some(h => h.cmd.includes('mysql') && h.cmd.includes('-u') && !h.cmd.includes('root') && h.cmd.includes('posttest_lab') && h.code === 0);
           const selected = hist.some(h => h.cmd.toLowerCase().includes('select') && h.cmd.toLowerCase().includes('inventaris') && h.code === 0);
           return connectedNonRoot && selected;
-        }
-      },
-      {
-        id: "j6_l2_5",
-        points: 20,
-        desc: "2.5 Analisis keamanan database (20 poin): Jelaskan risiko memberikan seluruh hak akses database kepada setiap pengguna dan bagaimana seharusnya administrator mengatur hak akses tersebut.",
-        hintMateri: "Keamanan database; least privilege; privilege MySQL; pemisahan akun administrator dan aplikasi.",
-        hintJawaban: "Hak akses penuh memungkinkan user mengubah/menghapus data di luar tanggung jawabnya. Terapkan prinsip least privilege: beri hak akses seperlunya dan pisahkan akun admin dengan aplikasi.",
-        needsAnalysis: true,
-        analysisPrompt: "Tuliskan analisis risiko hak akses penuh & solusi pengaturannya:",
-        analysisKeywords: ['risiko', 'hapus', 'ubah', 'least privilege', 'kebutuhan', 'batas', 'admin', 'aplikasi', 'akses', 'aman', 'keamanan'],
-        check: (vfs, hist, state, extra) => {
-          return _hasKeywords((extra.essays || {})['j6_l2_5'], ['hapus', 'ubah', 'privilege', 'kebutuhan', 'seperlunya', 'batas', 'admin', 'aplikasi', 'risiko', 'keamanan'], 2, 30);
         }
       }
     ],
@@ -397,41 +361,32 @@ const J6_LEVELS = [
     objectives: [
       {
         id: "j6_l3_1",
-        points: 15,
-        desc: "3.1 Identifikasi alamat IP server (15 poin): Jalankan <code>ip addr show</code> untuk memeriksa IP Ubuntu Server dan jelaskan fungsinya dalam komunikasi jaringan.",
+        points: 20,
+        desc: "3.1 Identifikasi alamat IP server (20 poin): Periksa daftar interface jaringan dan alamat IP yang aktif pada Ubuntu Server.",
         hintMateri: "IP address; network interface; konfigurasi jaringan Linux; komunikasi client-server.",
-        hintJawaban: "ip addr show — 127.0.0.1 adalah loopback lokal, sedangkan 192.168.1.50 pada eth0 adalah IP untuk komunikasi jaringan client-server.",
-        needsAnalysis: true,
-        analysisPrompt: "Jelaskan fungsi alamat IP server yang ditemukan:",
-        analysisKeywords: ['192.168', '127.0.0.1', 'loopback', 'interface', 'jaringan', 'komunikasi', 'identitas', 'alamat', 'client', 'server'],
-        check: (vfs, hist, state, extra) => {
-          const ranIp = hist.some(h => (h.cmd.includes('ip addr') || h.cmd.includes('ip a') || h.cmd.includes('ifconfig')) && h.code === 0);
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l3_1'], ['ip', 'loopback', '192.168', 'jaringan', 'komunikasi', 'server', 'alamat'], 1, 20);
-          return ranIp && essayOk;
+        hintJawaban: "ip addr show",
+        check: (vfs, hist) => {
+          return hist.some(h => (h.cmd.includes('ip addr') || h.cmd.includes('ip a') || h.cmd.includes('ifconfig')) && h.code === 0);
         }
       },
       {
         id: "j6_l3_2",
-        points: 20,
-        desc: "3.2 Analisis DNS (20 poin): Lakukan pemeriksaan A record (<code>dig google.com A +short</code>) dan MX record (<code>dig google.com MX +short</code>), lalu jelaskan perbedaan informasi keduanya.",
+        points: 25,
+        desc: "3.2 Pemeriksaan DNS eksternal (25 poin): Lakukan query DNS terhadap domain eksternal (mis. <code>google.com</code>) untuk memeriksa catatan alamat IPv4 (A record) dan mail server (MX record).",
         hintMateri: "Domain Name System; DNS record; A record; MX record; resolusi nama domain.",
-        hintJawaban: "dig google.com A +short & dig google.com MX +short — A record menyimpan alamat IPv4 domain, sedangkan MX record menyimpan alamat mail server.",
-        needsAnalysis: true,
-        analysisPrompt: "Jelaskan perbedaan informasi A record dan MX record:",
-        analysisKeywords: ['ipv4', 'ip', 'mail', 'email', 'surat', 'server', 'a record', 'mx'],
-        check: (vfs, hist, state, extra) => {
+        hintJawaban: "dig google.com A +short && dig google.com MX +short",
+        check: (vfs, hist) => {
           const ranA = hist.some(h => h.cmd.includes('dig') && h.cmd.toUpperCase().includes('A'));
           const ranMx = hist.some(h => h.cmd.includes('dig') && h.cmd.toUpperCase().includes('MX'));
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l3_2'], ['ip', 'ipv4', 'mail', 'email', 'server'], 2, 25);
-          return ranA && ranMx && essayOk;
+          return ranA && ranMx;
         }
       },
       {
         id: "j6_l3_3",
-        points: 25,
-        desc: "3.3 Konfigurasi domain lokal (25 poin): Tambahkan pemetaan domain <code>labdigital.local</code> yang mengarah ke alamat IP server <code>192.168.1.50</code> (atau <code>127.0.0.1</code>) ke dalam file <code>/etc/hosts</code>.",
+        points: 30,
+        desc: "3.3 Konfigurasi domain lokal (30 poin): Tambahkan pemetaan domain lokal <code>labdigital.local</code> yang mengarah ke alamat IP server pada berkas pemetaan host lokal (<code>/etc/hosts</code>).",
         hintMateri: "File /etc/hosts; pemetaan hostname dan IP; resolusi nama lokal; domain lokal.",
-        hintJawaban: "sudo nano /etc/hosts (atau echo \"192.168.1.50 labdigital.local\" >> /etc/hosts)",
+        hintJawaban: "sudo nano /etc/hosts (tambahkan baris: 192.168.1.50 labdigital.local)",
         check: (vfs) => {
           const node = vfs.getNode('/etc/hosts');
           if (!node || !node.content) return false;
@@ -440,25 +395,12 @@ const J6_LEVELS = [
       },
       {
         id: "j6_l3_4",
-        points: 20,
-        desc: "3.4 Pengujian domain lokal (20 poin): Uji resolusi domain melalui terminal menggunakan <code>curl -I http://labdigital.local</code> dan <code>curl http://labdigital.local</code>.",
+        points: 25,
+        desc: "3.4 Pengujian domain lokal (25 poin): Lakukan pengujian akses website melalui terminal menggunakan nama domain <code>labdigital.local</code> dan pastikan server memberikan respons berhasil.",
         hintMateri: "Resolusi hostname; CURL; HTTP response; koneksi jaringan lokal.",
         hintJawaban: "curl -I http://labdigital.local && curl http://labdigital.local",
         check: (vfs, hist) => {
           return hist.some(h => h.cmd.includes('curl') && h.cmd.toLowerCase().includes('labdigital.local') && h.code === 0);
-        }
-      },
-      {
-        id: "j6_l3_5",
-        points: 20,
-        desc: "3.5 Analisis troubleshooting DNS (20 poin): Kondisi: website dapat diakses lewat IP, gagal lewat domain lokal, dan Apache aktif. Analisis kemungkinan penyebab dan bagian yang harus diperiksa.",
-        hintMateri: "DNS dan web server; resolusi hostname; konfigurasi hosts; pemetaan IP dan domain; troubleshooting jaringan.",
-        hintJawaban: "Masalah ada pada resolusi nama domain, bukan Apache. Periksa file /etc/hosts pada klien, pastikan nama domain dan alamat IP sudah dipetakan dengan benar tanpa typo/IP lama.",
-        needsAnalysis: true,
-        analysisPrompt: "Tuliskan analisis penyebab & bagian yang harus diperiksa:",
-        analysisKeywords: ['/etc/hosts', 'hosts', 'resolusi', 'pemetaan', 'ip', 'domain', 'klien', 'client', 'typo', 'salah'],
-        check: (vfs, hist, state, extra) => {
-          return _hasKeywords((extra.essays || {})['j6_l3_5'], ['hosts', 'resolusi', 'ip', 'domain', 'pemetaan', 'klien', 'client'], 2, 30);
         }
       }
     ],
@@ -473,8 +415,8 @@ const J6_LEVELS = [
     objectives: [
       {
         id: "j6_l4_1",
-        points: 15,
-        desc: "4.1 Pemeriksaan layanan Squid (15 poin): Pasang Squid (<code>sudo apt install squid -y</code>) dan periksa status layanan (<code>sudo systemctl status squid</code>) hingga aktif.",
+        points: 20,
+        desc: "4.1 Pemeriksaan layanan Squid (20 poin): Pasang paket proxy server Squid pada Ubuntu Server dan periksa status layanannya hingga aktif berjalan.",
         hintMateri: "Instalasi paket; systemd; status layanan; service management.",
         hintJawaban: "sudo apt install squid -y && sudo systemctl status squid",
         check: (vfs, hist, state) => {
@@ -484,60 +426,32 @@ const J6_LEVELS = [
       },
       {
         id: "j6_l4_2",
-        points: 20,
-        desc: "4.2 Pemeriksaan konfigurasi Squid (20 poin): Jalankan validasi konfigurasi (<code>sudo squid -k parse</code>) dan jelaskan mengapa validasi diperlukan sebelum layanan dijalankan.",
+        points: 25,
+        desc: "4.2 Pemeriksaan konfigurasi Squid (25 poin): Lakukan validasi sintaks berkas konfigurasi Squid sebelum layanan digunakan.",
         hintMateri: "File konfigurasi; validasi konfigurasi; kesalahan sintaks; pengaruh konfigurasi terhadap layanan.",
-        hintJawaban: "sudo squid -k parse — Untuk mendeteksi kesalahan sintaks konfigurasi lebih awal agar layanan Squid tidak gagal berjalan saat start/restart.",
-        needsAnalysis: true,
-        analysisPrompt: "Jelaskan mengapa validasi konfigurasi Squid diperlukan:",
-        analysisKeywords: ['sintaks', 'syntax', 'error', 'kesalahan', 'gagal', 'valid', 'konfigurasi', 'berjalan', 'mencegah'],
-        check: (vfs, hist, state, extra) => {
-          const ranParse = hist.some(h => h.cmd.includes('squid') && h.cmd.includes('-k') && h.cmd.includes('parse') && h.code === 0);
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l4_2'], ['sintaks', 'syntax', 'kesalahan', 'error', 'gagal', 'valid', 'konfigurasi'], 1, 20);
-          return ranParse && essayOk;
+        hintJawaban: "sudo squid -k parse",
+        check: (vfs, hist) => {
+          return hist.some(h => h.cmd.includes('squid') && h.cmd.includes('-k') && h.cmd.includes('parse') && h.code === 0);
         }
       },
       {
         id: "j6_l4_3",
-        points: 25,
-        desc: "4.3 Pengujian komunikasi melalui proxy (25 poin): Uji akses via proxy Squid (<code>curl --proxy http://localhost:3128 http://example.com -I</code>) dan jelaskan perbedaan jalur akses langsung vs melalui proxy.",
+        points: 30,
+        desc: "4.3 Pengujian komunikasi melalui proxy (30 poin): Lakukan pengujian permintaan akses menuju website eksternal (<code>http://example.com</code>) melalui proxy lokal Squid pada port default <code>3128</code>.",
         hintMateri: "Proxy server; client dan server tujuan; port layanan Squid; HTTP request; komunikasi melalui perantara.",
-        hintJawaban: "curl --proxy http://localhost:3128 http://example.com -I — Akses langsung mengirim request langsung ke server tujuan; melalui proxy, request diterima Squid (port 3128) lalu diteruskan ke server tujuan.",
-        needsAnalysis: true,
-        analysisPrompt: "Jelaskan perbedaan jalur komunikasi langsung vs melalui proxy:",
-        analysisKeywords: ['perantara', 'langsung', 'teruskan', 'diteruskan', '3128', 'squid', 'klien', 'tujuan', 'proxy'],
-        check: (vfs, hist, state, extra) => {
-          const ranProxy = hist.some(h => h.cmd.includes('curl') && (h.cmd.includes('--proxy') || h.cmd.includes('-x')) && h.cmd.includes('3128') && h.code === 0);
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l4_3'], ['perantara', 'langsung', 'teruskan', 'squid', '3128', 'tujuan', 'klien'], 2, 25);
-          return ranProxy && essayOk;
+        hintJawaban: "curl --proxy http://localhost:3128 http://example.com -I",
+        check: (vfs, hist) => {
+          return hist.some(h => h.cmd.includes('curl') && (h.cmd.includes('--proxy') || h.cmd.includes('-x')) && h.cmd.includes('3128') && h.code === 0);
         }
       },
       {
         id: "j6_l4_4",
-        points: 20,
-        desc: "4.4 Pemeriksaan aktivitas proxy (20 poin): Periksa log aktivitas Squid (<code>sudo tail -n 5 /var/log/squid/access.log</code>) dan identifikasi informasi yang tercatat pada log tersebut.",
+        points: 25,
+        desc: "4.4 Pemeriksaan aktivitas proxy (25 poin): Periksa catatan aktivitas permintaan akses pada berkas log Squid (<code>/var/log/squid/access.log</code>) setelah pengujian dilakukan.",
         hintMateri: "Log management; access log; status permintaan; informasi alamat tujuan.",
-        hintJawaban: "sudo tail -n 5 /var/log/squid/access.log — Log mencatat timestamp, IP klien, status HTTP/TCP (mis. TCP_MISS/200), ukuran respons, metode (HEAD/GET), dan URL tujuan.",
-        needsAnalysis: true,
-        analysisPrompt: "Identifikasi informasi yang diperoleh dari access.log Squid:",
-        analysisKeywords: ['waktu', 'timestamp', 'ip', 'status', '200', 'url', 'tujuan', 'metode', 'get', 'head', 'permintaan'],
-        check: (vfs, hist, state, extra) => {
-          const ranTail = hist.some(h => (h.cmd.includes('tail') || h.cmd.includes('cat')) && h.cmd.includes('/var/log/squid/access.log') && h.code === 0);
-          const essayOk = _hasKeywords((extra.essays || {})['j6_l4_4'], ['waktu', 'timestamp', 'ip', 'status', 'url', 'tujuan', 'metode', 'permintaan', '200', 'tcp_miss'], 2, 20);
-          return ranTail && essayOk;
-        }
-      },
-      {
-        id: "j6_l4_5",
-        points: 20,
-        desc: "4.5 Analisis troubleshooting proxy (20 poin): Pengguna dapat mengakses website secara langsung, tetapi gagal ketika menggunakan Squid. Jelaskan kemungkinan penyebab dan hal yang harus diperiksa.",
-        hintMateri: "Komunikasi melalui proxy; status layanan Squid; port; konfigurasi proxy; log aktivitas.",
-        hintJawaban: "Periksa status Squid (systemctl status squid), cek sintaks konfigurasi (squid -k parse), pastikan port 3128 sesuai/terbuka, dan periksa ACL/penolakan pada access.log.",
-        needsAnalysis: true,
-        analysisPrompt: "Tuliskan analisis penyebab & langkah pemeriksaan troubleshooting proxy:",
-        analysisKeywords: ['systemctl', 'status', 'port', '3128', 'konfigurasi', 'squid -k parse', 'access.log', 'log', 'acl', 'mati', 'ditolak'],
-        check: (vfs, hist, state, extra) => {
-          return _hasKeywords((extra.essays || {})['j6_l4_5'], ['status', 'port', '3128', 'konfigurasi', 'log', 'acl', 'squid'], 2, 30);
+        hintJawaban: "sudo tail -n 5 /var/log/squid/access.log",
+        check: (vfs, hist) => {
+          return hist.some(h => (h.cmd.includes('tail') || h.cmd.includes('cat')) && h.cmd.includes('/var/log/squid/access.log') && h.code === 0);
         }
       }
     ],
@@ -565,7 +479,7 @@ const J6_LEVELS = [
       {
         id: "j6_l5_2",
         points: 15,
-        desc: "5.2 Konfigurasi & pengujian Apache (15 poin): Pastikan layanan <code>apache2</code> aktif, jalankan <code>sudo apache2ctl configtest</code>, dan uji akses website via IP/Virtual Browser.",
+        desc: "5.2 Konfigurasi & pengujian Apache (15 poin): Pastikan layanan Apache2 aktif, lakukan validasi konfigurasi Apache, dan uji akses website melalui IP atau Virtual Browser.",
         check: (vfs, hist, state, extra) => {
           const testedCfg = hist.some(h => h.cmd.includes('apache2ctl') && (h.cmd.includes('configtest') || h.cmd.includes('-t')) && h.code === 0);
           const testedHttp = hist.some(h => h.cmd.includes('curl') && h.code === 0) || (extra.browserHistory || []).some(b => b.ok);
@@ -575,7 +489,7 @@ const J6_LEVELS = [
       {
         id: "j6_l5_3",
         points: 20,
-        desc: "5.3 Perancangan & pembuatan database lab_td (20 poin): Buat database MySQL bernama <code>lab_td</code>, buat minimal 1 tabel (dengan <code>PRIMARY KEY</code>), dan masukkan minimal 1 data sesuai kebutuhan website kelas Anda.",
+        desc: "5.3 Perancangan & pembuatan database lab_td (20 poin): Buat database MySQL bernama <code>lab_td</code>, rancang minimal 1 tabel (dengan Primary Key), dan masukkan minimal 1 data sesuai kebutuhan website kelas Anda.",
         check: (vfs, hist, state, extra) => {
           const db = extra.mysqlState?.databases?.lab_td;
           if (!db) return false;
@@ -586,7 +500,7 @@ const J6_LEVELS = [
       {
         id: "j6_l5_4",
         points: 10,
-        desc: "5.4 Pembuatan pengguna & hak akses MySQL lab_td (10 poin): Buat user MySQL baru, berikan hak akses pada <code>lab_td.*</code> (<code>GRANT</code> + <code>FLUSH PRIVILEGES</code>).",
+        desc: "5.4 Pembuatan pengguna & hak akses MySQL lab_td (10 poin): Buat user MySQL baru, berikan hak akses terhadap database <code>lab_td</code>, lalu terapkan perubahan hak akses tersebut.",
         check: (vfs, hist, state, extra) => {
           const users = extra.mysqlState?.users || {};
           return Object.entries(users).some(([uname, u]) =>
@@ -597,7 +511,7 @@ const J6_LEVELS = [
       {
         id: "j6_l5_5",
         points: 15,
-        desc: "5.5 Konfigurasi & pengujian domain lokal (15 poin): Tambahkan pemetaan domain berformat <code>nama-npm.local</code> (harus mengandung NPM Anda) ke <code>/etc/hosts</code> dan uji aksesnya dengan <code>curl</code> atau Virtual Browser.",
+        desc: "5.5 Konfigurasi & pengujian domain lokal (15 poin): Tambahkan pemetaan domain lokal berformat <code>nama-npm.local</code> (harus mengandung NPM Anda) ke berkas hosts sistem dan uji aksesnya melalui terminal atau Virtual Browser.",
         check: (vfs, hist, state, extra) => {
           const hosts = (vfs.getNode('/etc/hosts')?.content || '').toLowerCase();
           const npm = (extra.student?.npm || '').toLowerCase().trim();
@@ -612,7 +526,7 @@ const J6_LEVELS = [
       {
         id: "j6_l5_6",
         points: 10,
-        desc: "5.6 Pengujian Proxy Squid pada sistem (10 poin): Pastikan Squid berjalan dan lakukan pengujian akses website via proxy (<code>curl --proxy http://localhost:3128 ...</code>) serta cek log Squid.",
+        desc: "5.6 Pengujian Proxy Squid pada sistem (10 poin): Pastikan Squid berjalan, uji akses website melalui proxy pada port 3128, dan periksa catatan aktivitas pada log Squid.",
         check: (vfs, hist, state) => {
           const ranProxy = hist.some(h => h.cmd.includes('curl') && (h.cmd.includes('--proxy') || h.cmd.includes('-x')) && h.cmd.includes('3128') && h.code === 0);
           const checkedLog = hist.some(h => (h.cmd.includes('tail') || h.cmd.includes('cat')) && h.cmd.includes('/var/log/squid/access.log'));
@@ -622,7 +536,7 @@ const J6_LEVELS = [
       {
         id: "j6_l5_7",
         points: 10,
-        desc: "5.7 Verifikasi integrasi seluruh layanan (10 poin): Pastikan <code>systemctl status apache2</code>, <code>mysql</code>, dan <code>squid</code> seluruhnya dalam keadaan aktif berjalan (Active).",
+        desc: "5.7 Verifikasi integrasi seluruh layanan (10 poin): Periksa status layanan Apache2, MySQL, dan Squid melalui terminal dan pastikan ketiganya aktif berjalan bersamaan.",
         check: (vfs, hist, state) => {
           const sApache = hist.some(h => h.cmd.includes('systemctl') && h.cmd.includes('status') && h.cmd.includes('apache'));
           const sMysql = hist.some(h => h.cmd.includes('systemctl') && h.cmd.includes('status') && h.cmd.includes('mysql'));
