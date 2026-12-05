@@ -98,6 +98,7 @@ class J6AppController {
     this.timerSeconds = 25 * 60;
     this.timerInterval = null;
     this.isAsprakAuthenticated = false;
+    this.isPreviewMode = false;
     this.classCodes = this._loadClassCodes();
     this._listenersInitialized = false;
 
@@ -302,6 +303,9 @@ class J6AppController {
   }
 
   _logoutToLogin() {
+    this.isPreviewMode = false;
+    const subEl = document.getElementById('headerLabSubtitle');
+    if (subEl) subEl.textContent = 'Server & Layanan • Ubuntu Server';
     if (this.timerInterval) clearInterval(this.timerInterval);
     document.getElementById('viewLoginScreen')?.classList.remove('hidden');
     document.getElementById('viewWorkspace')?.classList.add('hidden');
@@ -445,6 +449,7 @@ class J6AppController {
       if (e.key === 'Enter') this.verifyAsprakPin();
     });
     document.getElementById('closeAsprakDetail')?.addEventListener('click', () => this.closeModal('modalAsprakDetail'));
+    document.getElementById('btnEnterAsprakPreview')?.addEventListener('click', () => this.enterAsprakPreviewMode());
 
     // Asprak Tabs
     const tabScores = document.getElementById('tabBtnScores');
@@ -1385,8 +1390,21 @@ class J6AppController {
     }
   }
 
+  enterAsprakPreviewMode() {
+    if (!this.isAsprakAuthenticated) return;
+    this.isPreviewMode = true;
+    this.student = { name: 'Asisten Praktikum (Uji Coba)', npm: 'ASPRAK-PREVIEW', class: 'PSO A' };
+    this.quest.unlockedLevels = this.quest.levels.map(l => l.id);
+    this.quest.saveState();
+    this.timerSeconds = 99 * 60;
+    this.closeModal('modalAsprakPortal');
+    this._enterWorkspace();
+    const subEl = document.getElementById('headerLabSubtitle');
+    if (subEl) subEl.textContent = '🧪 MODE UJI COBA ASPRAK (Semua Level Terbuka • Nilai Tidak Disimpan)';
+  }
+
   syncAsprakRecord() {
-    if (!this.student.npm) return;
+    if (this.isPreviewMode || !this.student.npm) return;
     const records = this.getAsprakRecords();
     const curLvl = this.quest.getCurrentLevel();
     const levelBreakdown = this.quest.levels.map(l => `L${l.id}:${this.quest.getLevelNetScore(l.id)}`).join(' | ');

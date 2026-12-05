@@ -115,6 +115,7 @@ class AppController {
     this.timerSeconds = 25 * 60;
     this.timerInterval = null;
     this.isAsprakAuthenticated = false;
+    this.isPreviewMode = false;
 
     // Load class codes from localStorage or use defaults
     this.classCodes = this._loadClassCodes();
@@ -291,6 +292,9 @@ class AppController {
   }
 
   _logoutToLogin() {
+    this.isPreviewMode = false;
+    const subEl = document.getElementById('headerLabSubtitle');
+    if (subEl) subEl.textContent = 'Sistem Operasi • Ubuntu Server';
     if (this.timerInterval) clearInterval(this.timerInterval);
     const loginView = document.getElementById('viewLoginScreen');
     const workspaceView = document.getElementById('viewWorkspace');
@@ -466,6 +470,7 @@ class AppController {
 
     const btnPin = document.getElementById('btnSubmitAsprakPin');
     if (btnPin) btnPin.addEventListener('click', () => this.verifyAsprakPin());
+    document.getElementById('btnEnterAsprakPreview')?.addEventListener('click', () => this.enterAsprakPreviewMode());
 
     const inputPin = document.getElementById('inputAsprakPin');
     if (inputPin) {
@@ -1228,7 +1233,21 @@ class AppController {
     }
   }
 
+  enterAsprakPreviewMode() {
+    if (!this.isAsprakAuthenticated) return;
+    this.isPreviewMode = true;
+    this.student = { name: 'Asisten Praktikum (Uji Coba)', npm: 'ASPRAK-PREVIEW', class: 'PSO A' };
+    this.quest.unlockedLevels = this.quest.levels.map(l => l.id);
+    this.quest.saveState();
+    this.timerSeconds = 99 * 60;
+    this.closeModal('modalAsprakPortal');
+    this._enterWorkspace();
+    const subEl = document.getElementById('headerLabSubtitle');
+    if (subEl) subEl.textContent = '🧪 MODE UJI COBA ASPRAK (Semua Level Terbuka • Nilai Tidak Disimpan)';
+  }
+
   syncAsprakRecord() {
+    if (this.isPreviewMode) return;
     let records = this.getAsprakRecords();
     let currentNpm = this.student.npm || 'GUEST';
 
