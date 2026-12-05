@@ -95,7 +95,7 @@ class J6AppController {
     this.terminal = null;
 
     this.student = { name: '', npm: '', class: '' };
-    this.timerSeconds = 25 * 60;
+    this.timerSeconds = 30 * 60;
     this.timerInterval = null;
     this.isAsprakAuthenticated = false;
     this.isPreviewMode = false;
@@ -231,7 +231,7 @@ class J6AppController {
     const prevName = localStorage.getItem('osquest_j6_student_name');
     const isDifferentUser = !prevNpm || prevNpm !== npm || prevName !== name;
 
-    // Cek apakah ada sisa timer aktif untuk NPM ini agar refresh browser tidak me-reset waktu 25 menit
+    // Cek apakah ada sisa timer aktif untuk NPM ini agar refresh browser tidak me-reset waktu 30 menit
     const deadlines = this._getDeadlines();
     if (!isDifferentUser && deadlines[npm]) {
       const remaining = Math.floor((deadlines[npm] - Date.now()) / 1000);
@@ -249,8 +249,8 @@ class J6AppController {
       }
       this.timerSeconds = remaining;
     } else {
-      this.timerSeconds = 25 * 60;
-      this._setDeadlineForNpm(npm, Date.now() + 25 * 60 * 1000);
+      this.timerSeconds = 30 * 60;
+      this._setDeadlineForNpm(npm, Date.now() + 30 * 60 * 1000);
     }
 
     this.student = { name, npm, class: kelas };
@@ -378,7 +378,7 @@ class J6AppController {
         const finishedName = this.student.name || 'Praktikan';
         const finishedNpm = this.student.npm || '';
 
-        alert(`⏰ WAKTU UJIAN 25 MENIT TELAH SELESAI!\n\nSeluruh jawaban dan nilai Post-Test Judul 6 Anda telah otomatis tersimpan dan dikirimkan ke Asisten Praktikum.\n\nSistem akan mengembalikan Anda ke halaman login.`);
+        alert(`⏰ WAKTU UJIAN 30 MENIT TELAH SELESAI!\n\nSeluruh jawaban dan nilai Post-Test Judul 6 Anda telah otomatis tersimpan dan dikirimkan ke Asisten Praktikum.\n\nSistem akan mengembalikan Anda ke halaman login.`);
         this._logoutToLogin();
 
         const errEl = document.getElementById('loginErrorMessage');
@@ -592,8 +592,8 @@ class J6AppController {
 
     document.getElementById('btnNextLevel')?.addEventListener('click', () => {
       if (this.quest.advanceToNextLevel()) {
-        this.timerSeconds = 25 * 60;
-        this._setDeadlineForNpm(this.student.npm, Date.now() + 25 * 60 * 1000);
+        this.timerSeconds = 30 * 60;
+        this._setDeadlineForNpm(this.student.npm, Date.now() + 30 * 60 * 1000);
         this.startTimer();
         this.onLevelSwitched();
       } else {
@@ -604,8 +604,8 @@ class J6AppController {
     document.getElementById('btnProceedNextModal')?.addEventListener('click', () => {
       this.closeModal('modalLevelComplete');
       if (this.quest.advanceToNextLevel()) {
-        this.timerSeconds = 25 * 60;
-        this._setDeadlineForNpm(this.student.npm, Date.now() + 25 * 60 * 1000);
+        this.timerSeconds = 30 * 60;
+        this._setDeadlineForNpm(this.student.npm, Date.now() + 30 * 60 * 1000);
         this.startTimer();
         this.onLevelSwitched();
       } else {

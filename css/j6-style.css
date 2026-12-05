@@ -133,10 +133,36 @@
   color: #10b981;
 }
 
+.obj-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.obj-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.obj-title-row > span {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.obj-title-row code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .obj-hint-inline-actions {
   display: flex;
   gap: 5px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .btn-obj-hint-materi {
