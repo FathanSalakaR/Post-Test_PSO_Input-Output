@@ -545,6 +545,14 @@ class J6AppController {
       objListEl.addEventListener('click', (e) => {
         const btnMat = e.target.closest('.btn-obj-hint-materi');
         if (btnMat) {
+          const curLvl = this.quest.getCurrentLevel();
+          if (curLvl && curLvl.noPenaltyHints) {
+            const rec = this.quest._getLevelHintRec(curLvl.id);
+            if (!rec.materi.includes(btnMat.dataset.objId)) rec.materi.push(btnMat.dataset.objId);
+            this.quest.saveState();
+            this.renderCurrentMission();
+            return;
+          }
           this.openHintConfirmModal('single_materi', btnMat.dataset.objId);
           return;
         }
@@ -752,7 +760,7 @@ class J6AppController {
 
       lvl.objectives.forEach(obj => {
         const isDone = doneObjs.includes(obj.id);
-        const matUnlocked = !lvl.noHints && !lvl.noPenaltyHints && this.quest.isHintUnlocked(lvl.id, obj.id, 'materi');
+        const matUnlocked = !lvl.noHints && this.quest.isHintUnlocked(lvl.id, obj.id, 'materi');
         const jawUnlocked = !lvl.noHints && !lvl.noPenaltyHints && this.quest.isHintUnlocked(lvl.id, obj.id, 'jawaban');
 
         const li = document.createElement('li');
@@ -760,12 +768,12 @@ class J6AppController {
         li.id = `obj_${obj.id}`;
 
         let inlineBtns = '';
-        if (!lvl.noHints && !lvl.noPenaltyHints && obj.hintMateri) {
+        if (!lvl.noHints && obj.hintMateri) {
           inlineBtns = `<div class="obj-hint-inline-actions">`;
           if (!matUnlocked) {
-            inlineBtns += `<button type="button" class="btn-obj-hint-materi" data-obj-id="${obj.id}" title="Petunjuk Materi (-5 Poin)">📘 -5</button>`;
+            inlineBtns += `<button type="button" class="btn-obj-hint-materi" data-obj-id="${obj.id}" title="${lvl.noPenaltyHints ? 'Petunjuk Materi Gratis (0 Poin)' : 'Petunjuk Materi (-5 Poin)'}">📘 ${lvl.noPenaltyHints ? 'Materi' : '-5'}</button>`;
           }
-          if (!jawUnlocked) {
+          if (!lvl.noPenaltyHints && !jawUnlocked && obj.hintJawaban) {
             inlineBtns += `<button type="button" class="btn-obj-hint-jawaban" data-obj-id="${obj.id}" title="Petunjuk Jawaban (-15 Poin)">🔑 -15</button>`;
           }
           inlineBtns += `</div>`;
