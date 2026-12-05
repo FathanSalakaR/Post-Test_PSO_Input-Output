@@ -142,6 +142,40 @@ class AppController {
   _saveClassCodes(codes) {
     this.classCodes = Object.assign({}, this.classCodes, codes);
     localStorage.setItem('ltd_class_codes', JSON.stringify(this.classCodes));
+    this._syncClassCodesToSheets(this.classCodes);
+  }
+
+  _syncClassCodesToSheets(codes) {
+    const url = this.getSheetsWebhookUrl();
+    if (!url) return Promise.resolve(false);
+    return fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-cache',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'saveCodes', codes })
+    }).then(() => true).catch(() => false);
+  }
+
+  async _fetchRemoteClassCodes() {
+    const url = this.getSheetsWebhookUrl();
+    if (!url) return null;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const sep = url.includes('?') ? '&' : '?';
+      const resp = await fetch(`${url}${sep}action=getCodes&_t=${Date.now()}`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (data && data.status === 'success' && data.codes && typeof data.codes === 'object') {
+        const merged = Object.assign({}, DEFAULT_CLASS_CODES, data.codes);
+        this.classCodes = merged;
+        localStorage.setItem('ltd_class_codes', JSON.stringify(merged));
+        return merged;
+      }
+    } catch (e) {}
+    return null;
   }
 
   // ============================================================
@@ -153,6 +187,8 @@ class AppController {
     if (loginView) loginView.classList.remove('hidden');
     if (workspaceView) workspaceView.classList.add('hidden');
 
+    this._fetchRemoteClassCodes();
+
     const form = document.getElementById('formPracticalLogin');
     if (form) form.addEventListener('submit', (e) => { e.preventDefault(); this._handleLogin(); });
 
@@ -160,7 +196,7 @@ class AppController {
     if (btnAsprakLogin) btnAsprakLogin.addEventListener('click', () => this.openAsprakPortal());
   }
 
-  _handleLogin() {
+  async _handleLogin() {
     const nameEl = document.getElementById('loginName');
     const npmEl = document.getElementById('loginNPM');
     const classEl = document.getElementById('loginClass');
@@ -177,11 +213,11 @@ class AppController {
       return;
     }
 
-    // Muat kode kelas terbaru secara real-time
+    // Sinkronkan kode kelas terbaru dari server (jika tersedia) lalu muat dari localStorage
+    await this._fetchRemoteClassCodes();
     this.classCodes = this._loadClassCodes();
-    const expectedCustom = (this.classCodes[kelas] || '').trim().toUpperCase();
-    const expectedDefault = (DEFAULT_CLASS_CODES[kelas] || '').trim().toUpperCase();
-    const isCodeValid = codeInput && (codeInput === expectedCustom || codeInput === expectedDefault);
+    const expectedCode = (this.classCodes[kelas] || DEFAULT_CLASS_CODES[kelas] || '').trim().toUpperCase();
+    const isCodeValid = Boolean(codeInput && codeInput === expectedCode);
 
     if (!isCodeValid) {
       if (errEl) { errEl.textContent = 'Kode akses post-test tidak sesuai untuk kelas yang dipilih!'; errEl.classList.remove('hidden'); }
@@ -1664,13 +1700,14 @@ class AppController {
     let url = this.getSheetsWebhookUrl();
     if (!url) return Promise.resolve(false);
 
+    const payload = Object.assign({ sheetName: 'Nilai' }, recordObj);
     // Menggunakan mode no-cors dan Content-Type text/plain agar tidak terblokir preflight CORS browser
     return fetch(url, {
       method: 'POST',
       mode: 'no-cors',
       cache: 'no-cache',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(recordObj)
+      body: JSON.stringify(payload)
     }).then(() => true).catch(err => {
       console.warn('Gagal sinkronisasi ke Google Sheets:', err);
       return false;

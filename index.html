@@ -579,13 +579,40 @@
               <li>Hapus seluruh isi file <code>Code.gs</code>, lalu paste kode di bawah ini:</li>
             </ol>
 
-            <pre class="sheets-code-snippet" id="snippetAppsScript"><code>function doPost(e) {
+            <pre class="sheets-code-snippet" id="snippetAppsScript"><code>function doGet(e) {
+  try {
+    if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === "getCodes") {
+      var raw = PropertiesService.getScriptProperties().getProperty("CLASS_CODES");
+      var codes = raw ? JSON.parse(raw) : null;
+      return ContentService.createTextOutput(JSON.stringify({ status: "success", codes: codes }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.tryLock(10000);
   try {
-    var doc = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = doc.getSheetByName("Nilai") || doc.getSheets()[0];
     var data = JSON.parse(e.postData.contents);
+
+    if (data.action === "saveCodes" &amp;&amp; data.codes) {
+      PropertiesService.getScriptProperties().setProperty("CLASS_CODES", JSON.stringify(data.codes));
+      return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var doc = SpreadsheetApp.getActiveSpreadsheet();
+    var targetName = data.sheetName || "Nilai";
+    var sheet = doc.getSheetByName(targetName);
+    if (!sheet) {
+      sheet = doc.insertSheet(targetName);
+    }
 
     // Buat baris header otomatis jika sheet masih kosong
     if (sheet.getLastRow() === 0) {
@@ -598,15 +625,16 @@
         "Nilai Murni",
         "Penalti Petunjuk",
         "Nilai Akhir",
-        "Status"
+        "Status",
+        "Rincian"
       ]);
-      sheet.getRange(1, 1, 1, 9).setFontWeight("bold");
+      sheet.getRange(1, 1, 1, 10).setFontWeight("bold");
     }
 
     // Cari apakah NPM praktikan ini sudah ada (update baris agar tidak duplikat)
     var values = sheet.getDataRange().getValues();
     var existingRow = -1;
-    for (var i = 1; i < values.length; i++) {
+    for (var i = 1; i &lt; values.length; i++) {
       if (String(values[i][1]).trim() === String(data.npm).trim()) {
         existingRow = i + 1;
         break;
@@ -622,10 +650,11 @@
       data.pureScore,
       data.penalties,
       data.netScore,
-      data.status
+      data.status,
+      data.details || ""
     ];
 
-    if (existingRow > 0) {
+    if (existingRow &gt; 0) {
       sheet.getRange(existingRow, 1, 1, rowData.length).setValues([rowData]);
     } else {
       sheet.appendRow(rowData);

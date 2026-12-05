@@ -121,6 +121,40 @@ class J6AppController {
   _saveClassCodes(codes) {
     this.classCodes = Object.assign({}, this.classCodes, codes);
     localStorage.setItem('ltd_class_codes', JSON.stringify(this.classCodes));
+    this._syncClassCodesToSheets(this.classCodes);
+  }
+
+  _syncClassCodesToSheets(codes) {
+    const url = this.getSheetsWebhookUrl();
+    if (!url) return Promise.resolve(false);
+    return fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-cache',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'saveCodes', codes })
+    }).then(() => true).catch(() => false);
+  }
+
+  async _fetchRemoteClassCodes() {
+    const url = this.getSheetsWebhookUrl();
+    if (!url) return null;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const sep = url.includes('?') ? '&' : '?';
+      const resp = await fetch(`${url}${sep}action=getCodes&_t=${Date.now()}`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (data && data.status === 'success' && data.codes && typeof data.codes === 'object') {
+        const merged = Object.assign({}, DEFAULT_CLASS_CODES, data.codes);
+        this.classCodes = merged;
+        localStorage.setItem('ltd_class_codes', JSON.stringify(merged));
+        return merged;
+      }
+    } catch (e) {}
+    return null;
   }
 
   // =========================================================================
@@ -132,6 +166,8 @@ class J6AppController {
     if (loginView) loginView.classList.remove('hidden');
     if (workspaceView) workspaceView.classList.add('hidden');
 
+    this._fetchRemoteClassCodes();
+
     const form = document.getElementById('formPracticalLogin');
     if (form) form.addEventListener('submit', (e) => { e.preventDefault(); this._handleLogin(); });
 
@@ -139,7 +175,27 @@ class J6AppController {
     if (btnAsprakLogin) btnAsprakLogin.addEventListener('click', () => this.openAsprakPortal());
   }
 
-  _handleLogin() {
+  _getExpiredNpms() {
+    try { return JSON.parse(localStorage.getItem('osquest_j6_expired_npms') || '[]'); } catch (e) { return []; }
+  }
+
+  _setExpiredNpms(list) {
+    localStorage.setItem('osquest_j6_expired_npms', JSON.stringify(list));
+  }
+
+  _getDeadlines() {
+    try { return JSON.parse(localStorage.getItem('osquest_j6_deadlines') || '{}'); } catch (e) { return {}; }
+  }
+
+  _setDeadlineForNpm(npm, deadlineMs) {
+    if (!npm) return;
+    const map = this._getDeadlines();
+    if (deadlineMs === null) delete map[npm];
+    else map[npm] = deadlineMs;
+    localStorage.setItem('osquest_j6_deadlines', JSON.stringify(map));
+  }
+
+  async _handleLogin() {
     const name = (document.getElementById('loginName')?.value || '').trim();
     const npm = (document.getElementById('loginNPM')?.value || '').trim();
     const kelas = document.getElementById('loginClass')?.value || 'PSO A';
@@ -151,6 +207,7 @@ class J6AppController {
       return;
     }
 
+    await this._fetchRemoteClassCodes();
     this.classCodes = this._loadClassCodes();
     const expectedCode = (this.classCodes[kelas] || DEFAULT_CLASS_CODES[kelas] || '').trim().toUpperCase();
     if (!codeInput || codeInput !== expectedCode) {
@@ -159,11 +216,10 @@ class J6AppController {
       return;
     }
 
-    let expiredList = [];
-    try { expiredList = JSON.parse(localStorage.getItem('osquest_j6_expired_npms') || '[]'); } catch (e) {}
+    const expiredList = this._getExpiredNpms();
     if (expiredList.includes(npm)) {
       if (errEl) {
-        errEl.textContent = `Waktu ujian untuk NPM ${npm} pada Post-Test Judul 6 telah habis dan nilai sudah dikirimkan ke Asisten Praktikum. Hubungi Asprak jika memerlukan reset.`;
+        errEl.textContent = `Waktu ujian untuk NPM ${npm} pada Post-Test Judul 6 telah habis dan akun terkunci. Tidak dapat mengerjakan ulang kecuali mendapat ACC / buka kunci dari Asisten Praktikum.`;
         errEl.classList.remove('hidden');
       }
       this.sound.playErrorTone();
@@ -173,6 +229,28 @@ class J6AppController {
     const prevNpm = localStorage.getItem('osquest_j6_student_npm');
     const prevName = localStorage.getItem('osquest_j6_student_name');
     const isDifferentUser = !prevNpm || prevNpm !== npm || prevName !== name;
+
+    // Cek apakah ada sisa timer aktif untuk NPM ini agar refresh browser tidak me-reset waktu 25 menit
+    const deadlines = this._getDeadlines();
+    if (!isDifferentUser && deadlines[npm]) {
+      const remaining = Math.floor((deadlines[npm] - Date.now()) / 1000);
+      if (remaining <= 0) {
+        if (!expiredList.includes(npm)) {
+          expiredList.push(npm);
+          this._setExpiredNpms(expiredList);
+        }
+        if (errEl) {
+          errEl.textContent = `Waktu ujian untuk NPM ${npm} telah habis. Tidak dapat mengerjakan ulang kecuali di-ACC oleh Asprak.`;
+          errEl.classList.remove('hidden');
+        }
+        this.sound.playErrorTone();
+        return;
+      }
+      this.timerSeconds = remaining;
+    } else {
+      this.timerSeconds = 25 * 60;
+      this._setDeadlineForNpm(npm, Date.now() + 25 * 60 * 1000);
+    }
 
     this.student = { name, npm, class: kelas };
     localStorage.setItem('osquest_j6_student_name', name);
@@ -192,7 +270,6 @@ class J6AppController {
         this.terminal.activeMysqlSession = null;
         this.terminal.initJ6Filesystem();
       }
-      this.timerSeconds = 25 * 60;
     }
 
     this._enterWorkspace();
@@ -262,12 +339,12 @@ class J6AppController {
         clearInterval(this.timerInterval);
         this.sound.playPenaltyWarning();
 
-        let expiredList = [];
-        try { expiredList = JSON.parse(localStorage.getItem('osquest_j6_expired_npms') || '[]'); } catch (e) {}
+        const expiredList = this._getExpiredNpms();
         if (this.student.npm && !expiredList.includes(this.student.npm)) {
           expiredList.push(this.student.npm);
-          localStorage.setItem('osquest_j6_expired_npms', JSON.stringify(expiredList));
+          this._setExpiredNpms(expiredList);
         }
+        this._setDeadlineForNpm(this.student.npm, null);
 
         if (this.terminal) {
           ['inputEl', 'multilineInputEl', 'mysqlInputEl'].forEach(k => {
@@ -384,7 +461,11 @@ class J6AppController {
       p?.classList.remove('hidden');
     };
     tabScores?.addEventListener('click', () => { switchTab(tabScores, paneScores); this.renderAsprakTable(); this.renderBarChart(); });
-    tabCodes?.addEventListener('click', () => { switchTab(tabCodes, paneCodes); this.renderClassCodeGrid(); });
+    tabCodes?.addEventListener('click', () => {
+      switchTab(tabCodes, paneCodes);
+      this._fetchRemoteClassCodes().then(() => this.renderClassCodeGrid());
+      this.renderLockedNpmList();
+    });
     tabSheets?.addEventListener('click', () => { switchTab(tabSheets, paneSheets); this.updateSheetsTabDisplay(); });
 
     // Google Sheets Actions
@@ -413,11 +494,24 @@ class J6AppController {
       if (confirm('Kosongkan seluruh rekap nilai Judul 6 dan buka kunci batas waktu NPM?')) {
         localStorage.removeItem('osquest_j6_asprak_records');
         localStorage.removeItem('osquest_j6_expired_npms');
+        localStorage.removeItem('osquest_j6_deadlines');
         this.syncAsprakRecord();
         this.renderAsprakTable();
         this.renderBarChart();
+        this.renderLockedNpmList();
         alert('Rekap dan daftar blokir NPM Judul 6 telah dibersihkan.');
       }
+    });
+
+    document.getElementById('btnUnlockManualNpm')?.addEventListener('click', () => {
+      const input = document.getElementById('inputManualUnlockNpm');
+      const npmVal = (input?.value || '').trim();
+      if (!npmVal) {
+        alert('Masukkan NPM praktikan yang ingin di-ACC / dibuka kuncinya.');
+        return;
+      }
+      this.unlockNpmByAsprak(npmVal);
+      if (input) input.value = '';
     });
 
     // File Viewer & Tree
@@ -486,6 +580,7 @@ class J6AppController {
     document.getElementById('btnNextLevel')?.addEventListener('click', () => {
       if (this.quest.advanceToNextLevel()) {
         this.timerSeconds = 25 * 60;
+        this._setDeadlineForNpm(this.student.npm, Date.now() + 25 * 60 * 1000);
         this.startTimer();
         this.onLevelSwitched();
       } else {
@@ -497,6 +592,7 @@ class J6AppController {
       this.closeModal('modalLevelComplete');
       if (this.quest.advanceToNextLevel()) {
         this.timerSeconds = 25 * 60;
+        this._setDeadlineForNpm(this.student.npm, Date.now() + 25 * 60 * 1000);
         this.startTimer();
         this.onLevelSwitched();
       } else {
@@ -1268,6 +1364,7 @@ class J6AppController {
       this.renderAsprakTable();
       this.renderBarChart();
       this.renderClassCodeGrid();
+      this.renderLockedNpmList();
       this.updateSheetsTabDisplay();
       this.sound.playSuccessTone();
     } else {
@@ -1362,6 +1459,37 @@ class J6AppController {
     });
     html += '</div>';
     container.innerHTML = html;
+  }
+
+  renderLockedNpmList() {
+    const container = document.getElementById('lockedNpmList');
+    if (!container) return;
+    const expired = this._getExpiredNpms();
+    if (expired.length === 0) {
+      container.innerHTML = `<div style="font-size:12px;color:#94a3b8;padding:8px 0;">Tidak ada NPM yang terkunci di perangkat ini.</div>`;
+      return;
+    }
+    container.innerHTML = '';
+    expired.forEach(npm => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:6px;margin-bottom:6px;';
+      row.innerHTML = `<span style="font-size:12.5px;color:#fca5a5;">🔒 <code>${this._escapeHtml(npm)}</code> (Waktu Habis)</span><button type="button" class="btn btn-primary btn-acc-npm" data-npm="${this._escapeHtml(npm)}" style="padding:4px 10px;font-size:11px;">✅ ACC / Buka Kunci</button>`;
+      row.querySelector('.btn-acc-npm')?.addEventListener('click', () => this.unlockNpmByAsprak(npm));
+      container.appendChild(row);
+    });
+  }
+
+  unlockNpmByAsprak(npm) {
+    const expired = this._getExpiredNpms().filter(x => x !== npm);
+    this._setExpiredNpms(expired);
+    this._setDeadlineForNpm(npm, null);
+    if (localStorage.getItem('osquest_j6_student_npm') === npm) {
+      localStorage.removeItem('osquest_j6_student_npm');
+      localStorage.removeItem('osquest_j6_student_name');
+    }
+    this.renderLockedNpmList();
+    this.sound.playSuccessTone();
+    alert(`✅ ACC berhasil! NPM ${npm} sudah dibuka kuncinya dan dapat login kembali untuk mengerjakan Post-Test Judul 6.`);
   }
 
   renderClassCodeGrid() {

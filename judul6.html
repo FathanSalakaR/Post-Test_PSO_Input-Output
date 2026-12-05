@@ -544,6 +544,16 @@
           </div>
 
           <div class="code-manager-card" style="margin-top: 16px;">
+            <h4>🔓 ACC / Buka Kunci NPM Terkunci (Waktu Habis)</h4>
+            <p class="code-manager-desc">Praktikan yang kehabisan waktu otomatis terkunci dan tidak dapat login ulang sebelum mendapat ACC Asisten Praktikum:</p>
+            <div id="lockedNpmList" style="margin-top: 8px;"></div>
+            <div style="display: flex; gap: 8px; max-width: 420px; align-items: center; margin-top: 10px;">
+              <input type="text" id="inputManualUnlockNpm" placeholder="Atau ketik NPM untuk buka kunci manual..." style="flex: 1; padding: 7px 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; font-size: 13px;">
+              <button type="button" class="btn btn-primary" id="btnUnlockManualNpm">ACC NPM</button>
+            </div>
+          </div>
+
+          <div class="code-manager-card" style="margin-top: 16px;">
             <h4>🔒 Ubah Master PIN Asprak</h4>
             <p class="code-manager-desc">Ganti Master PIN untuk keamanan akses Portal Asisten Praktikum:</p>
             <div style="display: flex; gap: 8px; max-width: 420px; align-items: center; margin-top: 8px;">
@@ -598,12 +608,36 @@
                 📋 Salin Kode Apps Script
               </button>
             </div>
-            <pre class="sheets-code-snippet" id="snippetAppsScript"><code>function doPost(e) {
+            <pre class="sheets-code-snippet" id="snippetAppsScript"><code>function doGet(e) {
+  try {
+    if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === "getCodes") {
+      var raw = PropertiesService.getScriptProperties().getProperty("CLASS_CODES");
+      var codes = raw ? JSON.parse(raw) : null;
+      return ContentService.createTextOutput(JSON.stringify({ status: "success", codes: codes }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.tryLock(10000);
   try {
-    var doc = SpreadsheetApp.getActiveSpreadsheet();
     var data = JSON.parse(e.postData.contents);
+
+    // Simpan perubahan kode akses kelas agar berlaku di semua perangkat
+    if (data.action === "saveCodes" &amp;&amp; data.codes) {
+      PropertiesService.getScriptProperties().setProperty("CLASS_CODES", JSON.stringify(data.codes));
+      return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var doc = SpreadsheetApp.getActiveSpreadsheet();
     var targetName = data.sheetName || "Nilai";
     var sheet = doc.getSheetByName(targetName);
     if (!sheet) {
