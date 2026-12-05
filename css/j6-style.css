@@ -213,6 +213,18 @@
 }
 
 /* Editable Virtual Browser Bar & Bookmarks */
+.browser-modal-box {
+  width: 94vw !important;
+  max-width: 1140px !important;
+  height: 86vh !important;
+  max-height: 860px !important;
+}
+
+.browser-viewport {
+  display: flex;
+  flex-direction: column;
+}
+
 .browser-address-editable {
   display: flex;
   align-items: center;

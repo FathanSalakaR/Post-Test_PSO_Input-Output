@@ -245,14 +245,18 @@ const J6_LEVELS = [
       {
         id: "j6_l1_1",
         points: 25,
-        desc: "1.1 Persiapan direktori & repository (25 poin): Buat direktori bernama <code>lab-teknik-digital</code> di dalam direktori web Apache (<code>/var/www/html</code>), kemudian unduh repository GitHub <code>https://github.com/labtekdigital/Percobaan-Judul6</code> ke dalam direktori <code>lab-teknik-digital</code> tersebut.",
-        hintMateri: "Struktur direktori Linux; direktori /var/www/html; repository GitHub dan version control; hak akses serta kepemilikan file.",
-        hintJawaban: "cd /var/www/html && sudo mkdir lab-teknik-digital && cd lab-teknik-digital && sudo git clone https://github.com/labtekdigital/Percobaan-Judul6",
+        desc: "1.1 Persiapan direktori, repository & identitas (25 poin): Buat direktori bernama <code>lab-teknik-digital</code> di dalam <code>/var/www/html</code>, unduh repository GitHub <code>https://github.com/labtekdigital/Percobaan-Judul6</code> ke dalamnya, lalu ubah bagian identitas (<code>nama</code>, <code>npm</code>, dan <code>kelas</code>) pada berkas <code>index.html</code> hasil clone sesuai identitas Anda.",
+        hintMateri: "Struktur direktori Linux; direktori /var/www/html; repository GitHub dan version control; pengeditan file HTML di terminal.",
+        hintJawaban: "cd /var/www/html && sudo mkdir lab-teknik-digital && cd lab-teknik-digital && sudo git clone https://github.com/labtekdigital/Percobaan-Judul6 && nano Percobaan-Judul6/index.html (ubah nama, npm, kelas lalu Ctrl+O, Enter, Ctrl+X)",
         check: (vfs, hist) => {
           const repos = vfs.findDirs('/var/www/html/lab-teknik-digital', (n) => n.name === 'Percobaan-Judul6');
-          const hasHtml = vfs.findFiles('/var/www/html/lab-teknik-digital', (n) => n.name === 'index.html').length > 0;
+          const htmlFiles = vfs.findFiles('/var/www/html/lab-teknik-digital', (n) => n.name === 'index.html');
           const cloned = hist.some(h => h.cmd.includes('git') && h.cmd.includes('clone') && h.code === 0);
-          return (repos.length > 0 || hasHtml) && cloned;
+          const editedIdentity = htmlFiles.some(f => {
+            const c = f.node?.content || '';
+            return c.length > 0 && !c.includes('[Nama Anda]') && !c.includes('[NPM Anda]') && !c.includes('[Kelas Anda]');
+          });
+          return (repos.length > 0 || htmlFiles.length > 0) && cloned && editedIdentity;
         }
       },
       {
