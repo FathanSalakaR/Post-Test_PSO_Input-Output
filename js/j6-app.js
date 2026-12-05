@@ -1326,12 +1326,13 @@ class J6AppController {
       ? node.content
       : `<h1>Example Domain</h1><p>External page loaded via Virtual Browser.</p>`;
 
+    vp.style.padding = '0';
     vp.innerHTML = `
       <div style="background:#0f172a;color:#94a3b8;padding:6px 12px;font-size:11px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;">
         <span>✅ HTTP/1.1 200 OK • Host: <strong style="color:#38bdf8">${this._escapeHtml(target.hostname)}</strong> (${this._escapeHtml(target.mappedIp)})</span>
         <span>${node ? `File: ${this._escapeHtml(node.name)}` : 'External'}</span>
       </div>
-      <iframe id="virtualBrowserFrame" sandbox="allow-scripts" style="width:100%;height:340px;border:0;background:#ffffff;"></iframe>
+      <iframe id="virtualBrowserFrame" sandbox="allow-scripts" style="width:100%;height:395px;border:0;background:#ffffff;display:block;"></iframe>
     `;
     const frame = document.getElementById('virtualBrowserFrame');
     if (frame) frame.srcdoc = htmlBody;

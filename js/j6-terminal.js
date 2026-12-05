@@ -335,6 +335,7 @@ class J6TerminalEngine extends TerminalEngine {
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laboratorium Teknik Digital</title>
 <!-- ============ ISI IDENTITAS PRAKTIKAN DI SINI ============ -->
 <script>
@@ -345,17 +346,67 @@ var IDENTITAS = {
 };
 </script>
 <!-- ======================================================== -->
+<style>
+  body { margin:0; font-family: system-ui, Arial, sans-serif; background:#f4f9ff; color:#0f2a43; }
+  .ident { background:#0f2a43; color:#d9e8f7; font-size:13px; padding:8px 20px; display:flex; gap:18px; flex-wrap:wrap; }
+  .ident b { color:#fff; }
+  .nav { background:#fff; border-bottom:1px solid #dbe8f5; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; font-weight:700; }
+  .hero { padding:36px 20px; background:#e3f1ff; }
+  .hero h1 { margin:0 0 8px; font-size:28px; color:#0f2a43; }
+  .hero p { margin:0; color:#5b7188; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; padding:20px; }
+  .card { background:#fff; border:1px solid #dbe8f5; border-radius:10px; padding:14px; }
+  .card h3 { margin:0 0 6px; font-size:15px; color:#1b6fd6; }
+</style>
 </head>
 <body>
-  <header>
+  <div class="ident">
+    <span>Nama: <b id="id-nama"></b></span>
+    <span>NPM: <b id="id-npm"></b></span>
+    <span>Kelas: <b id="id-kelas"></b></span>
+  </div>
+  <nav class="nav"><span>LAB <b>TEKNIK DIGITAL</b></span><span style="font-size:12px;color:#1b6fd6;">Ubuntu Server • Apache2</span></nav>
+  <header class="hero">
     <h1>Laboratorium Teknik Digital</h1>
     <p>Praktikum Sistem Operasi — Percobaan 6: Server dan Layanan</p>
   </header>
-  <main>
-    <p>Selamat datang di portal lokal Laboratorium Teknik Digital Universitas Lampung.</p>
+  <main class="grid">
+    <div class="card"><h3>Web Server Apache</h3><p>Menyajikan portal lokal LTD melalui protokol HTTP.</p></div>
+    <div class="card"><h3>Database MySQL</h3><p>Mengelola data inventaris dan jadwal praktikum.</p></div>
+    <div class="card"><h3>DNS &amp; Squid Proxy</h3><p>Resolusi domain lokal dan pencatatan access.log.</p></div>
   </main>
+  <script>
+    ['nama','npm','kelas'].forEach(function(k){
+      var el = document.getElementById('id-' + k);
+      if (el && window.IDENTITAS) el.textContent = IDENTITAS[k];
+    });
+  </script>
 </body>
 </html>`, true);
+
+    // Fetch real HTML files from GitHub repo if online (without overwriting user edits)
+    const rawBase = 'https://raw.githubusercontent.com/labtekdigital/Percobaan-Judul6/main';
+    if (typeof fetch === 'function') {
+      const filesToFetch = [
+        'index.html',
+        'Tugas_Akhir/kelas-A-info-lab.html',
+        'Tugas_Akhir/kelas-B-materi.html',
+        'Tugas_Akhir/kelas-C-peminjaman.html',
+        'Tugas_Akhir/kelas-D-agenda.html',
+        'Tugas_Akhir/kelas-E-toolbox.html'
+      ];
+      filesToFetch.forEach(relPath => {
+        const targetVfsPath = `${baseDir}/${relPath}`;
+        const initialSnap = this.vfs.getNode(targetVfsPath)?.content;
+        fetch(`${rawBase}/${relPath}`).then(r => r.ok ? r.text() : null).then(html => {
+          if (!html) return;
+          const curNode = this.vfs.getNode(targetVfsPath);
+          if (curNode && curNode.content === initialSnap) {
+            this.vfs.createFile(targetVfsPath, html, true);
+          }
+        }).catch(() => {});
+      });
+    }
 
     const taTemplates = {
       'kelas-A-info-lab.html': { title: 'Info Lab & Inventaris (Kelas A)', desc: 'Portal Informasi Laboratorium Teknik Digital & Data Inventaris Perangkat.' },
