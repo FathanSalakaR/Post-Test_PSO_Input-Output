@@ -592,9 +592,6 @@ class J6AppController {
 
     document.getElementById('btnNextLevel')?.addEventListener('click', () => {
       if (this.quest.advanceToNextLevel()) {
-        this.timerSeconds = 30 * 60;
-        this._setDeadlineForNpm(this.student.npm, Date.now() + 30 * 60 * 1000);
-        this.startTimer();
         this.onLevelSwitched();
       } else {
         this.showFinalVictory();
@@ -604,9 +601,6 @@ class J6AppController {
     document.getElementById('btnProceedNextModal')?.addEventListener('click', () => {
       this.closeModal('modalLevelComplete');
       if (this.quest.advanceToNextLevel()) {
-        this.timerSeconds = 30 * 60;
-        this._setDeadlineForNpm(this.student.npm, Date.now() + 30 * 60 * 1000);
-        this.startTimer();
         this.onLevelSwitched();
       } else {
         this.showFinalVictory();
