@@ -13,7 +13,7 @@ const DEFAULT_CLASS_CODES = {
   'PSO D': 'LTD-D26',
   'PSO E': 'LTD-E26'
 };
-const ASPRAK_MASTER_PIN = 'asprak2026';
+const ASPRAK_MASTER_PIN_HASH = 'd7cf18a486fb9cb823fb382651bf8576d4884effe4e4574c11099f72b60bbaa5';
 // Webhook default untuk Google Sheets (dapat diubah melalui Portal Asprak)
 const DEFAULT_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwsYhSXrbdK41ta3ySUVVe2-HUd4fGPvk7D75jhaAogg2niAlax9Oh83gOf0qMWAt2J/exec';
 
@@ -861,14 +861,15 @@ class AppController {
         li.className = `objective-item ${isDone ? 'done' : ''}`;
         li.id = `obj_${obj.id}`;
 
-        let hintCalloutHtml = (isHintUnlocked && obj.hint) ? `
+        let decodedObjHint = this._decodeHint(obj);
+        let hintCalloutHtml = (isHintUnlocked && decodedObjHint) ? `
           <div class="obj-hint-callout">
             <span class="obj-hint-icon">💡</span>
-            <div class="obj-hint-text"><strong>Petunjuk:</strong> <code>${this._escapeHtml(obj.hint)}</code></div>
+            <div class="obj-hint-text"><strong>Petunjuk:</strong> <code>${this._escapeHtml(decodedObjHint)}</code></div>
           </div>
         ` : '';
 
-        let hintBtnHtml = (!isHintUnlocked && !this.quest.isAllHintsRevealed(lvl.id) && obj.hint) ? `
+        let hintBtnHtml = (!isHintUnlocked && !this.quest.isAllHintsRevealed(lvl.id) && decodedObjHint) ? `
           <button type="button" class="btn-obj-hint" data-obj-id="${obj.id}" title="Lihat petunjuk nomor ini (-20 Poin)">
             💡 Petunjuk (-20)
           </button>
@@ -889,6 +890,15 @@ class AppController {
     }
 
     this.renderHintBox(lvl);
+  }
+
+  _decodeHint(item) {
+    if (!item) return '';
+    if (item.hint) return item.hint;
+    if (item._h && window.OSQSecurity && typeof window.OSQSecurity.decodeHint === 'function') {
+      return window.OSQSecurity.decodeHint(item._h);
+    }
+    return '';
   }
 
   _escapeHtml(str) {
@@ -922,7 +932,7 @@ class AppController {
       if (boxRevealed) boxRevealed.classList.remove('hidden');
       if (btnUpgrade) btnUpgrade.classList.add('hidden');
       if (revealedTitle) revealedTitle.textContent = `📖 Seluruh Petunjuk Level ${lvl.id} Terbuka (-30 Poin):`;
-      if (codeBlock) codeBlock.textContent = lvl.hint;
+      if (codeBlock) codeBlock.textContent = this._decodeHint(lvl);
     } else if (unlockedObjIds.length > 0) {
       if (btnGroup) btnGroup.classList.remove('hidden');
       if (boxRevealed) boxRevealed.classList.remove('hidden');
@@ -936,7 +946,7 @@ class AppController {
       lvl.objectives.forEach(obj => {
         if (unlockedObjIds.includes(obj.id)) {
           let cleanDesc = obj.desc.replace(/<[^>]*>/g, '');
-          hintTexts.push(`• ${cleanDesc.split('.')[0] || 'Soal'}: ${obj.hint}`);
+          hintTexts.push(`• ${cleanDesc.split('.')[0] || 'Soal'}: ${this._decodeHint(obj)}`);
         }
       });
       if (codeBlock) codeBlock.textContent = hintTexts.join('\n');
@@ -1188,15 +1198,16 @@ class AppController {
     this.openModal('modalAsprakPortal');
   }
 
-  getMasterPin() {
-    return localStorage.getItem('ltd_asprak_master_pin') || ASPRAK_MASTER_PIN;
+  getMasterPinHash() {
+    return localStorage.getItem('ltd_asprak_master_pin_hash') || ASPRAK_MASTER_PIN_HASH;
   }
 
-  verifyAsprakPin() {
+  async verifyAsprakPin() {
     let pinIn = document.getElementById('inputAsprakPin');
     let errEl = document.getElementById('asprakPinError');
     let entered = pinIn ? pinIn.value.trim() : '';
-    if (entered === this.getMasterPin()) {
+    let enteredHash = entered && window.OSQSecurity ? await window.OSQSecurity.sha256Hex(entered) : '';
+    if (enteredHash && enteredHash === this.getMasterPinHash()) {
       this.isAsprakAuthenticated = true;
       if (errEl) errEl.classList.add('hidden');
       let authView = document.getElementById('asprakAuthView');
@@ -1373,12 +1384,14 @@ class AppController {
 
     const btnSavePin = document.getElementById('btnSaveMasterPin');
     if (btnSavePin && !btnSavePin._bound) {
-      btnSavePin.addEventListener('click', () => {
+      btnSavePin.addEventListener('click', async () => {
         let inputNew = document.getElementById('inputNewMasterPin');
         let feedback = document.getElementById('pinChangeFeedback');
         let val = inputNew ? inputNew.value.trim() : '';
-        if (val.length >= 4) {
-          localStorage.setItem('ltd_asprak_master_pin', val);
+        if (val.length >= 4 && window.OSQSecurity) {
+          let newHash = await window.OSQSecurity.sha256Hex(val);
+          localStorage.setItem('ltd_asprak_master_pin_hash', newHash);
+          localStorage.removeItem('ltd_asprak_master_pin');
           if (feedback) {
             feedback.textContent = '✅ PIN Master berhasil diubah!';
             feedback.style.color = '#10b981';

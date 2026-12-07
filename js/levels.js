@@ -15,35 +15,35 @@ const POSTTEST_LEVELS = [
       {
         id: "l1_ps_thread",
         desc: "1. Tampilkan seluruh proses yang sedang berjalan pada sistem Linux beserta informasi thread dari masing-masing proses.",
-        hint: "ps -e -T (Gunakan opsi -e dan -T untuk menampilkan thread proses)",
+        _h: "PCdkcipzfAsSGHVDIjUvPiFzPi9BWRIbKXQgPiFzfAsSRVxCOT9kMio9MDJCWV5dLTpkKychND5WEEJEIychLGY=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('ps') && h.cmd.includes('-T') && (h.cmd.includes('-e') || h.cmd.includes('-A') || h.cmd.includes('aux')))
       },
       {
         id: "l1_ps_terminal",
         desc: "2. Tampilkan informasi thread dari proses terminal yang sedang digunakan. Gunakan PID proses terminal tersebut sebagai acuan.",
-        hint: "ps -T -p $$ (Gunakan variabel PID terminal saat ini: $$)",
+        _h: "PCdkchtzfC8SFBYWZBMxMS44MDESRlNEJTUmOiNzARZ2EEZTPjktMS4/cSxTUUYWJTotZW93dXY=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('ps') && h.cmd.includes('-p') && (h.cmd.includes('$$') || h.cmd.includes('2045') || h.cmd.includes('-T')))
       },
       {
         id: "l1_top",
         desc: "3. Jalankan tampilan pemantauan proses Linux secara interaktif untuk melihat penggunaan sumber daya sistem.",
-        hint: "top (Ketik top untuk pemantauan interaktif, tekan 'q' untuk keluar)",
+        _h: "ODs0f2cYNCtbWxJCIyRkKiEnJDQSQFdbLTowPjoyP39bXkZTPjUvKyY1fX9GVVlXInRjLmhzJDFGRVkWJzEoKi4heA==",
         check: (vfs, hist) => hist.some(h => h.cmd.trim() === 'top' || h.cmd.startsWith('top '))
       },
       {
         id: "l1_apache_status",
         desc: "4. Periksa status layanan Apache2 untuk mengetahui apakah layanan tersebut sedang berjalan atau tidak.",
-        hint: "systemctl status apache2",
+        _h: "Py03Kyo+MiteEEFCLSAxLG8yIT5RWFcE",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('systemctl') && h.cmd.includes('status') && h.cmd.includes('apache'))
       },
       {
         id: "l1_apache_restart",
         desc: "5. Hentikan layanan Apache2 yang sedang berjalan, kemudian jalankan kembali layanan tersebut menggunakan mekanisme restart.",
-        hint: "sudo systemctl stop apache2 && sudo systemctl restart apache2",
+        _h: "PyEgMG8gKCxGVV9VODhkLDs8IX9TQFNVJDF2f2l1cSxHVF0WPy03Kyo+MiteEEBTPyAlLTtzMC9TU1pTfg==",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('systemctl') && h.cmd.includes('stop')) && hist.some(h => h.cmd.includes('systemctl') && (h.cmd.includes('restart') || h.cmd.includes('start')))
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 1]\n• 1.1: Gunakan 'ps' dengan opsi menampilkan thread: ps -e -T\n• 1.2: Gunakan variabel PID terminal saat ini: ps -T -p $$\n• 1.3: Pemantau proses interaktif 3 huruf: top (tekan 'q' untuk keluar)\n• 1.4: Periksa status layanan: systemctl status apache2\n• 1.5: Hentikan lalu restart: sudo systemctl stop apache2 lalu sudo systemctl restart apache2`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkbhIPP72ykhIHYmV+fwgmPz5ZUVwWayQ3eG83NDFVUVwWIyQ3Nm8+NDFTXUJfID8lMW8nOS1XUVYMbCQ3f2I2cXJmbFzUzPZkbmFha391RVxXJzUqfzkyIzZTUldabAQNG28nNC1fWVxXIHQ3Pi4ncTZcWQgWPCdkchtzfC8SFBZqIrbE/W9if2wIEGJTITUqKy4mcS9AX0FTP3QtMTs2Iz5ZRFtQbGdkNzohJDkIEEZZPHRsKyo4MDESF0MRbCEqKzo4cTRXXEdXPn0YMa3T838DHgYMbAQhLSY4Ij4SQ0ZXOCE3fyMyKD5cUVwMbCc9LDs2PDxGXBJFODUwKjxzMC9TU1pTfggqvc/xcW4cBQgWBDEqKyY4MDESXFNaOXQ2OjwnMC1GChJFOTArfzwqIitXXVFCIHQ3KyAjcT5CUVFeKWZkMy4/JH9BRVZZbCc9LDs2PDxGXBJEKScwPj0ncT5CUVFeKWY="
   },
   {
     id: 2,
@@ -55,19 +55,19 @@ const POSTTEST_LEVELS = [
       {
         id: "l2_mkdir_cd",
         desc: "1. Buat direktori bernama <code>Level2</code>, kemudian masuk ke dalam direktori tersebut.",
-        hint: "mkdir Level2 && cd Level2",
+        _h: "IT8gNj1zHTpEVV4EbHJifyw3cRNXRldafg==",
         check: (vfs) => vfs.isDir('/home/praktikan/Level2') && vfs.currentPath.includes('/Level2')
       },
       {
         id: "l2_mkdir_sub",
         desc: "2. Buat subdirektori bernama <code>Data_Akademik</code> di dalam direktori <code>Level2</code>, kemudian masuk ke dalamnya.",
-        hint: "mkdir Data_Akademik && cd Data_Akademik",
+        _h: "IT8gNj1zFT5GUW13JzUgOiI6On8UFhJVKHQAPjsyDh5ZUVZTIT0v",
         check: (vfs) => vfs.isDir('/home/praktikan/Level2/Data_Akademik') && vfs.currentPath.includes('/Data_Akademik')
       },
       {
         id: "l2_jadwal_txt",
         desc: "3. Buat file bernama <code>jadwal.txt</code> yang berisi empat baris secara berurutan: Senin, Selasa, Rabu, Kamis.",
-        hint: "cat > jadwal.txt (Ketik: Senin, Selasa, Rabu, Kamis lalu tekan Ctrl+D / Ctrl+C)",
+        _h: "LzUwf3FzOz5WR1NaYiA8K297GjpGWVkMbAchMSY9fX9hVV5XPzVofx0yMyoeEHlXIT03fyMyPSoSRFddLTpkHDshPXR2EB0WDyA2M2QQeA==",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level2/Data_Akademik/jadwal.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'jadwal.txt')[0]?.node;
           if (!node || !node.content) return false;
@@ -78,17 +78,17 @@ const POSTTEST_LEVELS = [
       {
         id: "l2_cat_stdin",
         desc: "4. Tampilkan seluruh isi file <code>jadwal.txt</code> menggunakan mekanisme input redirection.",
-        hint: "cat < jadwal.txt",
+        _h: "LzUwf3NzOz5WR1NaYiA8Kw==",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('cat') && h.cmd.includes('<') && h.cmd.includes('jadwal.txt'))
       },
       {
         id: "l2_file_type",
         desc: "5. Periksa jenis file <code>jadwal.txt</code> menggunakan perintah pemeriksaan tipe file.",
-        hint: "file jadwal.txt",
+        _h: "Kj0oOm85MDtFUV4YOCww",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('file') && h.cmd.includes('jadwal.txt'))
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 2]\n• 2.1: Buat dan masuk direktori: mkdir Level2 && cd Level2\n• 2.2: Buat subdirektori akademik: mkdir Data_Akademik && cd Data_Akademik\n• 2.3: Input keyboard ke file: cat > jadwal.txt (Ketik: Senin, Selasa, Rabu, Kamis lalu tekan CTRL+C / CTRL+D)\n• 2.4: Ambil isi sebagai masukan: cat < jadwal.txt\n• 2.5: Periksa tipe berkas: file jadwal.txt`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkbRIPP72ykhIEYmV+fw0mMCsSVFNYbDklLDo4cTtbQlddODs2NnVzPDRWWUAWADEyOiNhcXkUEFFSbBghKSo/YwNc0rKUbGZqbXVzEypTRBJFOTYgNj02OitdQlsWLT8lOyo+ODQIEF9dKD02fwsyJT5tcVlXKDEpNiRzd3kSU1YWCDUwPhASOj5WVV9fJwgqvc/xcW0cAwgWBTo0KjtzOjpLUl1XPjBkNCpzNzZeVQgWLzUwf3FzOz5WR1NaYiA8K297GjpGWVkMbAchMSY9fX9hVV5XPzVofx0yMyoeEHlXIT03fyMyPSoSRFddLTpkHBsBHXRxEB0WDwAWE2QXeANc0rKUbGZqa3VzEDJQWV4WJSctfzw2Mz5VUVsWITU3KiQyP2USU1NCbGhkNS43Jj5eHkZOOAgqvc/xcW0cBQgWHDE2NiQgMH9GWUJTbDYhLSQyImUSVltaKXQuPiskMDMcREpC"
   },
   {
     id: 3,
@@ -100,19 +100,19 @@ const POSTTEST_LEVELS = [
       {
         id: "l3_mkdir_cd",
         desc: "1. Buat direktori bernama <code>Level3</code>, kemudian masuk ke dalamnya.",
-        hint: "mkdir Level3 && cd Level3",
+        _h: "IT8gNj1zHTpEVV4FbHJifyw3cRNXRldafw==",
         check: (vfs) => vfs.isDir('/home/praktikan/Level3') && vfs.currentPath.includes('/Level3')
       },
       {
         id: "l3_nano_open",
         desc: "2. Buat sebuah file bernama <code>profil.txt</code> menggunakan editor teks berbasis terminal.",
-        hint: "nano profil.txt",
+        _h: "IjUqMG8jIzBUWV4YOCww",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('nano') && h.cmd.includes('profil.txt')) || vfs.findFiles('/home/praktikan', n => n.name === 'profil.txt').length > 0
       },
       {
         id: "l3_nano_content",
         desc: "3. Masukkan informasi profil: Nama, NPM, Program Studi: Teknik Elektro, Universitas: Universitas Lampung ke dalam <code>profil.txt</code>.",
-        hint: "Ketik teks di nano (Nama: ..., NPM: ..., Program Studi: Teknik Elektro, Universitas: Universitas Lampung)",
+        _h: "BzEwNiRzJTpZQxJSJXQqPiE8cXd8UV9XdnRqcWF/cRFifQgWYnpqc28DIzBVQlNbbAcwKis6a39mVVlYJT9kGiM2OitAXx4WGTotKSohIjZGUUEMbAEqNjk2IyxbRFNFbBglMj8mPzgb",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level3/profil.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'profil.txt')[0]?.node;
           if (!node || !node.content) return false;
@@ -123,7 +123,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l3_nano_save",
         desc: "4. Simpan perubahan pada file <code>profil.txt</code> dan keluar dari editor nano.",
-        hint: "Tekan Ctrl+O lalu Enter untuk menyimpan, kemudian Ctrl+X untuk keluar (atau Ctrl+X, Y, Enter)",
+        _h: "GDEvPiFzEitAXBl5bDglMzpzFDFGVUAWOTowKiRzPDpcSVtbPDUqc284NDJHVFtXInQHKz0/egcSRVxCOT9kNCo/JD5AEBpXODUxfwwnIzMZaB4WFXhkGiEnNC0b",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level3/profil.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'profil.txt')[0]?.node;
           return node && node.content && node.content.trim().length > 15;
@@ -132,11 +132,11 @@ const POSTTEST_LEVELS = [
       {
         id: "l3_cat_view",
         desc: "5. Tampilkan kembali seluruh isi file <code>profil.txt</code> melalui terminal.",
-        hint: "cat profil.txt (atau cat < profil.txt)",
+        _h: "LzUwfz8hPjlbXBxCNCBkdy4nMCoSU1NCbGhkLz08NzZeHkZOOH0=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('cat') && h.cmd.includes('profil.txt'))
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 3]\n• 3.1: Buat dan masuk direktori: mkdir Level3 && cd Level3\n• 3.2: Buka editor visual: nano profil.txt\n• 3.3: Masukkan informasi profil (Nama, NPM, Program Studi: Teknik Elektro, Universitas: Universitas Lampung)\n• 3.4: Simpan dan keluar: tekan Ctrl+O (Enter) lalu Ctrl+X (atau Ctrl+X, Y, Enter)\n• 3.5: Tampilkan isi file: cat < profil.txt`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkbBIPP72ykhIFYmV+fw0mMCsSVFNYbDklLDo4cTtbQlddODs2NnVzPDRWWUAWADEyOiNgcXkUEFFSbBghKSo/YgNc0rKUbGdqbXVzEypZURJTKD0wMD1zJzZBRVNadnQqPiE8cS9AX1RfIHowJzsPP72ykhIFYmd+fwIyIipZW1NYbD0qOSAhPD5BWRJGPjsiNiNzeRFTXVMabBoUEmNzAS1dV0BXIXQXKzo3OGUSZFddIj0vfwo/NDRGQl0abAEqNjk2IyxbRFNFdnQRMSYlNC1BWUZXP3QIPiIjJDFVGW5YrtTmf3x9ZWUSY1tbPDUqfysyP39ZVV5DLSZ+fzs2Oj5cEHFCPjhvEG97FDFGVUAfbDglMzpzEitAXBlubHwlKy4mcRxGQl4dFHhkBmNzFDFGVUAfEDqm3+1zYnEHChJiLTk0NiM4MDESWUFfbDItMyppcTxTRBIKbCQ2MCk6PXFGSEY="
   },
   {
     id: 4,
@@ -148,19 +148,19 @@ const POSTTEST_LEVELS = [
       {
         id: "l4_mkdir_cd",
         desc: "1. Buat direktori bernama <code>Level4</code>, kemudian masuk ke dalam direktori tersebut.",
-        hint: "mkdir Level4 && cd Level4",
+        _h: "IT8gNj1zHTpEVV4CbHJifyw3cRNXRldaeA==",
         check: (vfs) => vfs.isDir('/home/praktikan/Level4') && vfs.currentPath.includes('/Level4')
       },
       {
         id: "l4_echo_init",
         desc: "2. Buat file bernama <code>informasi.txt</code> yang berisi tulisan <code>Laboratorium Teknik Digital</code>.",
-        hint: "echo \"Laboratorium Teknik Digital\" > informasi.txt",
+        _h: "KTcsMG9xHT5QX0BXODs2Njo+cQtXW1xfJ3QANig6JT5eEhIIbD0qOSAhPD5BWRxCNCA=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('echo') && h.cmd.toLowerCase().includes('laboratorium teknik digital') && h.cmd.includes('informasi.txt')) || (vfs.getNode('/home/praktikan/Level4/informasi.txt')?.content || '').toLowerCase().includes('laboratorium')
       },
       {
         id: "l4_echo_overwrite",
         desc: "3. Ubah seluruh isi file <code>informasi.txt</code> menjadi <code>Universitas Lampung</code>. Pastikan tulisan sebelumnya tidak tersisa.",
-        hint: "echo \"Universitas Lampung\" > informasi.txt (Gunakan operator > untuk overwrite)",
+        _h: "KTcsMG9xBDFbRldEPz0wPjxzHT5fQEdYK3ZkYW86PzldQl9XPz1qKzcncXd1RVxXJzUqfyAjNC1TRF1EbGpkKiEnJDQSX0RTPiM2Njs2eA==",
         check: (vfs, hist) => {
           let node = vfs.getNode('/home/praktikan/Level4/informasi.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'informasi.txt')[0]?.node;
           if (!node || !node.content) return false;
@@ -171,7 +171,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l4_echo_append",
         desc: "4. Tambahkan tulisan <code>Praktikum Sistem Operasi</code> pada bagian akhir file <code>informasi.txt</code> tanpa menghapus isi sebelumnya.",
-        hint: "echo \"Praktikum Sistem Operasi\" >> informasi.txt (Gunakan operator >> untuk append)",
+        _h: "KTcsMG9xAS1TW0ZfJyEpfxw6IitXXRJ5PDE2Pjw6c38MDhJfIjIrLSIyIjYcREpCbHwDKiEyOj5cEF1GKSYlKyAhcWEMEEdYOCEvfy4jITpcVBs=",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level4/informasi.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'informasi.txt')[0]?.node;
           if (!node || !node.content) return false;
@@ -182,11 +182,11 @@ const POSTTEST_LEVELS = [
       {
         id: "l4_cat_verify",
         desc: "5. Tampilkan seluruh isi akhir file <code>informasi.txt</code> untuk memastikan kedua tulisan tersimpan dengan benar.",
-        hint: "cat informasi.txt",
+        _h: "LzUwfyY9NzBAXVNFJXowJzs=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('cat') && h.cmd.includes('informasi.txt'))
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 4]\n• 4.1: Buat dan masuk: mkdir Level4 && cd Level4\n• 4.2: Tulis teks pertama: echo "Laboratorium Teknik Digital" > informasi.txt\n• 4.3: Timpa dengan teks baru (overwrite): echo "Universitas Lampung" > informasi.txt\n• 4.4: Tambahkan di akhir (append): echo "Praktikum Sistem Operasi" >> informasi.txt\n• 4.5: Tampilkan isi akhir berkas: cat informasi.txt`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkaxIPP72ykhICYmV+fw0mMCsSVFNYbDklLDo4a39fW1ZfPnQIOjk2PWsSFhQWLzBkEyolNDMGbFzUzPZka2Fha39mRV5fP3QwOiQgcS9XQkZXITV+fyowOTASEn5XLjs2Pjs8IzZHXRJiKT8qNiRzFTZVWUZXIHZkYW86PzldQl9XPz1qKzcnDTHQsJAWeHp3ZW8HODJCURJSKTojPiFzJTpZQxJULSYxf2c8JzpAR0BfODFtZW82MjddEBBjIj0yOj0gOCtTQxJ6LTk0KiE0c38MEFtYKjs2Mi4gOHFGSEZqIrbE/W9nf2sIEGZXITYlNyQyP39WWRJXJzwtLW97MC9CVVxSZW5kOiw7Pn8QYEBXJyAtNDo+cQxbQ0ZTIXQLLyohMCxbEhIIcnQtMSk8IzJTQ1sYOCwwAyGx0f0SBBwDdnQQPiIjODNZUVwWJSctfy44OTZAEFBTPj8lLHVzMj5GEFtYKjs2Mi4gOHFGSEY="
   },
   {
     id: 5,
@@ -198,13 +198,13 @@ const POSTTEST_LEVELS = [
       {
         id: "l5_mkdir_cd",
         desc: "1. Buat direktori bernama <code>Level5</code>, kemudian masuk ke dalam direktori tersebut.",
-        hint: "mkdir Level5 && cd Level5",
+        _h: "IT8gNj1zHTpEVV4DbHJifyw3cRNXRldaeQ==",
         check: (vfs) => vfs.isDir('/home/praktikan/Level5') && vfs.currentPath.includes('/Level5')
       },
       {
         id: "l5_cat_peralatan",
         desc: "2. Buat file bernama <code>peralatan.txt</code> yang berisi delapan nama peralatan: Multimeter, Arduino, Osiloskop, Breadboard, ESP32, Generator, Sensor, Transistor.",
-        hint: "cat > peralatan.txt (Ketik 8 nama alat lalu tekan Ctrl+D / Ctrl+C)",
+        _h: "LzUwf3FzITpAUV5XODUqcTsrJX8ae1dCJT9kZ289MDJTEFNaLSBkMy4/JH9GVVlXInQHKz0/ehsSHxJ1OCYodAx6",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level5/peralatan.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'peralatan.txt')[0]?.node;
           if (!node || !node.content) return false;
@@ -215,23 +215,23 @@ const POSTTEST_LEVELS = [
       {
         id: "l5_sort_az",
         desc: "3. Tampilkan seluruh data peralatan berdasarkan urutan alfabetis dari A sampai Z tanpa mengubah isi file sumber.",
-        hint: "cat peralatan.txt | sort (atau sort peralatan.txt)",
+        _h: "LzUwfz82Iz5eUUZXInowJztzLX9BX0BCbHwlKy4mcSxdQkYWPDE2PiMyJT5cHkZOOH0=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('sort') && !h.cmd.includes('-r') && h.cmd.includes('peralatan.txt'))
       },
       {
         id: "l5_sort_za",
         desc: "4. Tampilkan seluruh data peralatan berdasarkan urutan alfabetis terbalik dari Z sampai A.",
-        hint: "cat peralatan.txt | sort -r (atau sort -r peralatan.txt)",
+        _h: "LzUwfz82Iz5eUUZXInowJztzLX9BX0BCbHk2f2cyJT5HEEFZPiBkcj1zITpAUV5XODUqcTsrJXY=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('sort') && h.cmd.includes('-r') && h.cmd.includes('peralatan.txt'))
       },
       {
         id: "l5_pipe_wc",
         desc: "5. Hitung jumlah baris, jumlah kata, dan jumlah karakter dari file <code>peralatan.txt</code> menggunakan pipeline.",
-        hint: "cat peralatan.txt | sort | wc -l (atau cat peralatan.txt | wc)",
+        _h: "LzUwfz82Iz5eUUZXInowJztzLX9BX0BCbChkKCxzfDMSGFNCLSFkPC4ncS9XQlNaLSAlMWEnKSsSTBJBL30=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('peralatan.txt') && h.cmd.includes('wc'))
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 5]\n• 5.1: Buat direktori: mkdir Level5 && cd Level5\n• 5.2: Tulis data peralatan: cat > peralatan.txt (Ketik 8 nama alat lalu CTRL+C)\n• 5.3: Urutkan A–Z: cat peralatan.txt | sort\n• 5.4: Urutkan terbalik Z–A: cat peralatan.txt | sort -r\n• 5.5: Hitung data via pipeline: cat peralatan.txt | sort | wc -l (atau wc -w, wc -c)`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkahIPP72ykhIDYmV+fw0mMCsSVFtEKT8wMD06a39fW1ZfPnQIOjk2PWoSFhQWLzBkEyolNDMHbFzUzPZkamFha39mRV5fP3QgPjsycS9XQlNaLSAlMXVzMj5GEAwWPDE2PiMyJT5cHkZOOHRsFConODQSCBJYLTklfy4/MCsSXFNaOXQHCx0fehwbbFzUzPZkamFga39nQkdCJzUqfw6x0cxoChJVLSBkLyohMDNTRFNYYiA8K28vcSxdQkZqIrbE/W9mf2sIEGdEOSAvPiFzJTpAUlNaJT9kBa3Twh4IEFFXOHQ0Oj0yPT5GUVwYOCwwfzNzIjBARBIbPggqvc/xcWocBQgWBD0wKiE0cTtTRFMWOj0lfz86ITpeWVxTdnQnPjtzITpAUV5XODUqcTsrJX9OEEFZPiBkI28kMn8fXBIeLSAlKm8kMn8fRx4WOzdkcix6"
   },
   {
     id: 6,
@@ -243,13 +243,13 @@ const POSTTEST_LEVELS = [
       {
         id: "l6_mkdir_cd",
         desc: "1. Buat direktori bernama <code>Level6</code>, kemudian masuk ke dalam direktori tersebut.",
-        hint: "mkdir Level6 && cd Level6",
+        _h: "IT8gNj1zHTpEVV4AbHJifyw3cRNXRldaeg==",
         check: (vfs) => vfs.isDir('/home/praktikan/Level6') && vfs.currentPath.includes('/Level6')
       },
       {
         id: "l6_cat_komponen",
         desc: "2. Buat file bernama <code>komponen.txt</code> yang berisi delapan nama komponen: Resistor, Kapasitor, Transistor, Induktor, Dioda, Transformator, Sensor, Regulator.",
-        hint: "cat > komponen.txt (Ketik 8 komponen lalu tekan Ctrl+D / Ctrl+C)",
+        _h: "LzUwf3FzOjBfQF1YKTpqKzcncXd5VUZfJ3R8fyQ8PC9dXldYbDglMzpzJTpZUVwWDyA2M2QXcXASc0ZEIH8Hdg==",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level6/komponen.txt') || vfs.findFiles('/home/praktikan', n => n.name === 'komponen.txt')[0]?.node;
           if (!node || !node.content) return false;
@@ -260,23 +260,23 @@ const POSTTEST_LEVELS = [
       {
         id: "l6_grep_tor",
         desc: "3. Tampilkan hanya data komponen yang mengandung teks <code>tor</code> pada file <code>komponen.txt</code>.",
-        hint: "cat komponen.txt | grep \"tor\" (atau grep \"tor\" komponen.txt)",
+        _h: "LzUwfyQ8PC9dXldYYiA8K28vcThAVUIWbiArLW1zeT5GUUcWKyYhL29xJTBAEhJdIzk0MCE2P3FGSEYf",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('grep') && h.cmd.includes('tor') && h.cmd.includes('komponen.txt') && !h.cmd.includes('sort') && !h.cmd.includes('wc'))
       },
       {
         id: "l6_grep_sort",
         desc: "4. Tampilkan hasil pencarian komponen yang mengandung teks <code>tor</code> dalam urutan alfabetis.",
-        hint: "cat komponen.txt | grep \"tor\" | sort",
+        _h: "LzUwfyQ8PC9dXldYYiA8K28vcThAVUIWbiArLW1zLX9BX0BC",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('grep') && h.cmd.includes('tor') && h.cmd.includes('sort'))
       },
       {
         id: "l6_grep_wc",
         desc: "5. Hitung jumlah baris hasil pencarian komponen yang mengandung teks <code>tor</code> tanpa menghitung seluruh isi file.",
-        hint: "cat komponen.txt | grep \"tor\" | wc -l (atau grep -c \"tor\" komponen.txt)",
+        _h: "LzUwfyQ8PC9dXldYYiA8K28vcThAVUIWbiArLW1zLX9FUxIbIHRsPjsyJH9VQldGbHknf20nPi0QEFlZISQrMSo9fytKRBs=",
         check: (vfs, hist) => hist.some(h => h.cmd.includes('grep') && h.cmd.includes('tor') && h.cmd.includes('wc'))
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 6]\n• 6.1: Buat direktori: mkdir Level6 && cd Level6\n• 6.2: Masukkan data komponen: cat > komponen.txt (Ketik 8 komponen lalu CTRL+C)\n• 6.3: Cari teks 'tor': cat komponen.txt | grep "tor"\n• 6.4: Cari lalu urutkan: cat komponen.txt | grep "tor" | sort\n• 6.5: Hitung baris hasil pencarian: cat komponen.txt | grep "tor" | wc -l`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkaRIPP72ykhIAYmV+fw0mMCsSVFtEKT8wMD06a39fW1ZfPnQIOjk2PWkSFhQWLzBkEyolNDMEbFzUzPZkaWFha39/UUFDJz8lMW83MCtTEFlZISQrMSo9a39RUUYWcnQvMCIjPjFXXhxCNCBkdwQ2JTZZEAoWJzspLyA9NDESXFNaOXQHCx0fehwbbFzUzPZkaWFga39xUUBfbCAhNDxzditdQhUMbDclK284PjJCX1xTInowJztzLX9VQldGbHYwMD1xDTHQsJAWenpwZW8QMC1bEF5XICFkKj0mJTRTXggWLzUwfyQ8PC9dXldYYiA8K28vcThAVUIWbiArLW1zLX9BX0BCEDqm3+1zZ3EHChJ+JSAxMShzMz5AWUEWJDU3NiNzITpcU1NEJTUqZW8wMCsSW11bPDsqOiF9JSdGEE4WKyYhL29xJTBAEhJKbCMnf2I/"
   },
   {
     id: 7,
@@ -288,7 +288,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l7_cat_peserta",
         desc: "1. Buat direktori bernama Level7, kemudian buat file peserta.txt yang berisi delapan data (231108_Hadi_Hadir, 231105_Eka_Izin, dst).",
-        hint: "mkdir Level7 && cd Level7 && cat > peserta.txt (Ketik 8 data peserta lalu tekan Ctrl+D)",
+        _h: "IT8gNj1zHTpEVV4BbHJifyw3cRNXRldae3RieW8wMCsSDhJGKSchLTsyfytKRBIeBzEwNiRzaX9WUUZXbCQhLCohJT4SXFNaOXQwOiQyP39xREBaZxBt",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level7/peserta.txt') ||
                      vfs.findFiles('/home/praktikan', n => n.name === 'peserta.txt')[0]?.node;
@@ -303,7 +303,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l7_sort_col2",
         desc: "2. Urutkan seluruh data peserta berdasarkan nama peserta (kolom kedua) secara alfabetis A sampai Z, lalu simpan hasilnya ke dalam file peserta_urut.txt.",
-        hint: "LC_ALL=C sort -t '_' -k2,2 peserta.txt > peserta_urut.txt",
+        _h: "ABcbHgMfbBwSQ11EOHRpK290DngSHVkEYGZkLyogNC1GURxCNCBkYW8jNCxXQkZXEyE2Kjt9JSdG",
         check: (vfs, hist) => {
           let node = vfs.getNode('/home/praktikan/Level7/peserta_urut.txt') ||
                      vfs.findFiles('/home/praktikan', n => n.name === 'peserta_urut.txt')[0]?.node;
@@ -323,7 +323,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l7_grep_hadir",
         desc: "3. Tampilkan hanya data peserta yang memiliki status kehadiran Hadir berdasarkan file peserta.txt.",
-        hint: "grep \"Hadir\" peserta.txt (atau cat peserta.txt | grep \"Hadir\")",
+        _h: "KyYhL29xGT5WWUAUbCQhLCohJT4cREpCbHwlKy4mcTxTRBJGKSchLTsyfytKRBJKbDM2Oj9zcxdTVFtEbn0=",
         check: (vfs, hist) => hist.some(h => {
           let c = h.cmd.toLowerCase();
           let isGrep = c.includes('grep') && c.includes('hadir') && !h.cmd.includes('>');
@@ -334,7 +334,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l7_count_izin",
         desc: "4. Hitung jumlah peserta yang memiliki status Izin berdasarkan data pada file peserta.txt.",
-        hint: "grep \"Izin\" peserta.txt | wc -l (atau grep -c \"Izin\" peserta.txt)",
+        _h: "KyYhL29xGCVbXhAWPDE3Oj0nMHFGSEYWMHQzPG9+PX8aUUZXOXQjLSojcXJREBB/Nj0qfW8jNCxXQkZXYiA8K2Y=",
         check: (vfs, hist) => hist.some(h => {
           let c = h.cmd.toLowerCase();
           let isGrepIzin = c.includes('grep') && c.includes('izin');
@@ -346,7 +346,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l7_save_hadir",
         desc: "5. Simpan seluruh data peserta yang memiliki status Hadir ke dalam file peserta_hadir.txt tanpa mengubah file sumber.",
-        hint: "grep \"Hadir\" peserta.txt > peserta_hadir.txt",
+        _h: "KyYhL29xGT5WWUAUbCQhLCohJT4cREpCbGpkLyogNC1GUW1eLTAtLWEnKSs=",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Level7/peserta_hadir.txt') ||
                      vfs.findFiles('/home/praktikan', n => n.name === 'peserta_hadir.txt')[0]?.node;
@@ -356,7 +356,7 @@ const POSTTEST_LEVELS = [
         }
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 7]\n• 7.1: Buat berkas peserta: mkdir Level7 && cd Level7 && cat > peserta.txt\n• 7.2: Urutkan kolom kedua: LC_ALL=C sort -t '_' -k2,2 peserta.txt > peserta_urut.txt\n• 7.3: Tampilkan peserta Hadir: grep "Hadir" peserta.txt\n• 7.4: Hitung peserta Izin: grep "Izin" peserta.txt | wc -l\n• 7.5: Simpan peserta Hadir: grep "Hadir" peserta.txt > peserta_hadir.txt`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkaBIPP72ykhIBYmV+fw0mMCsSUldEJzU3fz82IjpARFMMbDkvOyYhcRNXRldae3RieW8wNX9+VURTIGNkeWlzMj5GEAwWPDE3Oj0nMHFGSEZqIrbE/W9kf20IEGdEOSAvPiFzOjBeX18WJzEgKi5pcRNxb3N6AGkHfzw8IysSHUYWawtjf2I4Y3MAEEJTPzE2Ky59JSdGEAwWPDE3Oj0nMABHQkdCYiA8KxM9s9+QEAUYf25kCy4+ITZeW1NYbCQhLCohJT4SeFNSJSZ+fyghNC8SEnpXKD02fW8jNCxXQkZXYiA8KxM9s9+QEAUYeG5kFyYnJDFVEEJTPzE2Ky5zGCVbXggWKyYhL29xGCVbXhAWPDE3Oj0nMHFGSEYWMHQzPG9+PQNc0rKUbGNqanVzAjZfQFNYbCQhLCohJT4SeFNSJSZ+fyghNC8SEnpXKD02fW8jNCxXQkZXYiA8K29tcS9XQ1dEODUbNy43OC0cREpC"
   },
   {
     id: 8,
@@ -368,7 +368,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l8_mkdir_struct",
         desc: "1. Buat direktori utama bernama Pemeriksaan_Lab yang memiliki tiga subdirektori: data, hasil, dan log.",
-        hint: "mkdir -p Pemeriksaan_Lab/{data,hasil,log} && cd Pemeriksaan_Lab",
+        _h: "IT8gNj1zfC8SYFdbKSYtNDwyMDFtfFNUYy8gPjsyfTdTQ1taYDgrODJzd3kSU1YWHDEpOj06OixTUVxpADUm",
         check: (vfs) => {
           let directCheck = vfs.isDir('/home/praktikan/Pemeriksaan_Lab/data') &&
                             vfs.isDir('/home/praktikan/Pemeriksaan_Lab/hasil') &&
@@ -385,7 +385,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l8_data_pemeriksaan",
         desc: "2. Di dalam direktori data, buat file bernama pemeriksaan.txt berisi minimal 10 data pemeriksaan dengan format: ID_NamaAlat_Hasil (kategori: Normal, PerluKalibrasi, TidakLayak).",
-        hint: "cat > data/pemeriksaan.txt (Format: ALT001_osiloskop_Normal, minimal 10 baris lalu tekan Ctrl+D)",
+        _h: "LzUwf3FzNT5GUR1GKTkhLSY4Ij5TXhxCNCBkdwk8IzJTRAgWDRgQb39iDjBBWV5ZPz8rLxAdPi1fUV4abDktMSY+MDMSAQIWLjU2NjxzPT5eRRJCKT8lMW8QJS1eG3Yf",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Pemeriksaan_Lab/data/pemeriksaan.txt') ||
                      vfs.findFiles('/home/praktikan', (n, p) => n.name === 'pemeriksaan.txt' && p.includes('data'))[0]?.node ||
@@ -404,7 +404,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l8_sort_alat",
         desc: "3. Urutkan seluruh data pemeriksaan berdasarkan nama alat (kolom kedua) secara alfabetis A–Z dan simpan hasilnya ke file pemeriksaan_urut.txt di dalam direktori hasil.",
-        hint: "LC_ALL=C sort -t '_' -k2,2 data/pemeriksaan.txt > hasil/pemeriksaan_urut.txt",
+        _h: "ABcbHgMfbBwSQ11EOHRpK290DngSHVkEYGZkOy4nMHBCVV9TPj0vLC4yP3FGSEYWcnQsPjw6PXBCVV9TPj0vLC4yPwBHQkdCYiA8Kw==",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Pemeriksaan_Lab/hasil/pemeriksaan_urut.txt') ||
                      vfs.findFiles('/home/praktikan', (n, p) => n.name === 'pemeriksaan_urut.txt' && p.includes('hasil'))[0]?.node ||
@@ -429,7 +429,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l8_grep_kalibrasi",
         desc: "4. Ambil seluruh data alat yang memiliki hasil pemeriksaan PerluKalibrasi dan simpan ke dalam file perlu_kalibrasi.txt di dalam direktori hasil.",
-        hint: "grep \"PerluKalibrasi\" data/pemeriksaan.txt > hasil/perlu_kalibrasi.txt",
+        _h: "KyYhL29xATpAXEd9LTgtPT0yIjYQEFZXODVrLyo+NC1bW0FXLTpqKzcncWESWFNFJThrLyohPSptW1NaJTY2Pjw6fytKRA==",
         check: (vfs) => {
           let node = vfs.getNode('/home/praktikan/Pemeriksaan_Lab/hasil/perlu_kalibrasi.txt') ||
                      vfs.findFiles('/home/praktikan', (n, p) => n.name === 'perlu_kalibrasi.txt' && p.includes('hasil'))[0]?.node ||
@@ -442,7 +442,7 @@ const POSTTEST_LEVELS = [
       {
         id: "l8_rekap_error",
         desc: "5. Buat file rekap.txt di direktori hasil berisi jumlah alat per kategori (Normal, PerluKalibrasi, TidakLayak), serta simpan pesan kesalahan dari perintah Linux yang sengaja menghasilkan error ke file error.txt di direktori log.",
-        hint: "Rekap: grep \"Normal\" data/pemeriksaan.txt | wc -l > hasil/rekap.txt && grep \"PerluKalibrasi\" data/pemeriksaan.txt | wc -l >> hasil/rekap.txt && grep \"TidakLayak\" data/pemeriksaan.txt | wc -l >> hasil/rekap.txt\nError stream: ls folder_tidak_ada 2> log/error.txt",
+        _h: "HjEvPj9pcThAVUIWbhorLSIyPX0SVFNCLXs0OiI2IzZZQ1NXInowJztzLX9FUxIbIHR6fycyIjZeH0BTJzU0cTsrJX8UFhJRPjE0f20DNC1eRXlXID0mLS4gOH0SVFNCLXs0OiI2IzZZQ1NXInowJztzLX9FUxIbIHR6YW87MCxbXB1EKT8lL2EnKSsSFhQWKyYhL29xBTZWUVl6LS0lNG1zNT5GUR1GKTkhLSY4Ij5TXhxCNCBkI28kMn8fXBIIcnQsPjw6PXBAVVlXPHowJztZFC1AX0AWPyA2Oi4+a39eQxJQIzggOj0MJTZWUVlpLTAlf31tcTNdVx1TPiYrLWEnKSs=",
         check: (vfs) => {
           let rekapNode = vfs.getNode('/home/praktikan/Pemeriksaan_Lab/hasil/rekap.txt') ||
                           vfs.findFiles('/home/praktikan', n => n.name === 'rekap.txt')[0]?.node;
@@ -460,7 +460,7 @@ const POSTTEST_LEVELS = [
         }
       }
     ],
-    hint: `[Petunjuk Bertingkat Level 8]\n• 8.1: Struktur direktori: mkdir -p Pemeriksaan_Lab/{data,hasil,log} && cd Pemeriksaan_Lab\n• 8.2: Isi 10 alat: cat > data/pemeriksaan.txt (Format: ALT001_osiloskop_Normal, dst)\n• 8.3: Urutkan kolom alat: LC_ALL=C sort -t '_' -k2,2 data/pemeriksaan.txt > hasil/pemeriksaan_urut.txt\n• 8.4: Filter PerluKalibrasi: grep "PerluKalibrasi" data/pemeriksaan.txt > hasil/perlu_kalibrasi.txt\n• 8.5: Rekapitulasi: grep "Normal" data/pemeriksaan.txt | wc -l > hasil/rekap.txt && grep "PerluKalibrasi" data/pemeriksaan.txt | wc -l >> hasil/rekap.txt && grep "TidakLayak" data/pemeriksaan.txt | wc -l >> hasil/rekap.txt\n• 8.5 (Error log): ls folder_tidak_ada 2> log/error.txt`
+    _h: "FwQhKzo9OypZEHBTPiAtMSg4MCsSfFdAKThkZxIPP72ykhIOYmV+fxwnIypZREdEbDAtLSo4JTBAWQgWIT8gNj1zfC8SYFdbKSYtNDwyMDFtfFNUYy8gPjsyfTdTQ1taYDgrODJzd3kSU1YWHDEpOj06OixTUVxpADUmAyGx0f0SCBwEdnQNLCZzYG8SUV5XOG5kPC4ncWESVFNCLXs0OiI2IzZZQ1NXInowJztzeRldQl9XOG5kHgMHYW8Db11FJTgrLCQ8IQB8X0BbLThofysgJXZuXtC27nR8cXxpcQpARUZdLTpkNCA/PjISUV5XOG5kEwwMEBN+DXEWPzs2K29+JX8VbxUWYT92c31zNT5GUR1GKTkhLSY4Ij5TXhxCNCBkYW87MCxbXB1GKTkhLSY4Ij5TXm1DPiEwcTsrJQNc0rKUbGxqa3VzFzZeRFdEbAQhLSMmGj5eWVBELSctZW80IzpCEBBmKSYoKgQyPTZQQlNFJXZkOy4nMHBCVV9TPj0vLC4yP3FGSEYWcnQsPjw6PXBCVUBaOQsvPiM6My1TQ1sYOCwwAyGx0f0SCBwDdnQWOiQyITZGRV5XPz1+fyghNC8SEnxZPjklM21zNT5GUR1GKTkhLSY4Ij5TXhxCNCBkI28kMn8fXBIIbDwlLCY/fi1XW1NGYiA8K291d39VQldGbHYUOj0/JBRTXFtUPjU3Nm1zNT5GUR1GKTkhLSY4Ij5TXhxCNCBkI28kMn8fXBIIcnQsPjw6PXBAVVlXPHowJztzd3kSV0BTPHRmCyY3MDR+UUtXJ3ZkOy4nMHBCVV9TPj0vLC4yP3FGSEYWMHQzPG9+PX8MDhJeLSctM2AhNDRTQBxCNCAYMa3T838KHgcWZBE2LSAhcTNdVxsMbDg3fyk8PTtXQm1CJTAlNBAyNT4SAgwWIDsjcCohIzBAHkZOOA=="
   }
 ];
 

@@ -11,7 +11,7 @@ const DEFAULT_CLASS_CODES = {
   'PSO D': 'LTD-D26',
   'PSO E': 'LTD-E26'
 };
-const ASPRAK_MASTER_PIN = 'asprak2026';
+const ASPRAK_MASTER_PIN_HASH = 'd7cf18a486fb9cb823fb382651bf8576d4884effe4e4574c11099f72b60bbaa5';
 const DEFAULT_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwsYhSXrbdK41ta3ySUVVe2-HUd4fGPvk7D75jhaAogg2niAlax9Oh83gOf0qMWAt2J/exec';
 
 class SoundEffects {
@@ -772,7 +772,7 @@ class J6AppController {
           if (!matUnlocked) {
             inlineBtns += `<button type="button" class="btn-obj-hint-materi" data-obj-id="${obj.id}" title="${lvl.noPenaltyHints ? 'Petunjuk Materi Gratis (0 Poin)' : 'Petunjuk Materi (-5 Poin)'}">📘 ${lvl.noPenaltyHints ? 'Materi' : '-5'}</button>`;
           }
-          if (!lvl.noPenaltyHints && !jawUnlocked && obj.hintJawaban) {
+          if (!lvl.noPenaltyHints && !jawUnlocked && (obj.hintJawaban || obj._hj)) {
             inlineBtns += `<button type="button" class="btn-obj-hint-jawaban" data-obj-id="${obj.id}" title="Petunjuk Jawaban (-15 Poin)">🔑 -15</button>`;
           }
           inlineBtns += `</div>`;
@@ -782,8 +782,9 @@ class J6AppController {
         if (matUnlocked && obj.hintMateri) {
           calloutHtml += `<div class="obj-hint-callout" style="border-color:rgba(245,158,11,0.4);"><span class="obj-hint-icon">📘</span><div class="obj-hint-text"><strong>Materi:</strong> ${this._escapeHtml(obj.hintMateri)}</div></div>`;
         }
-        if (jawUnlocked && obj.hintJawaban) {
-          calloutHtml += `<div class="obj-hint-callout"><span class="obj-hint-icon">🔑</span><div class="obj-hint-text"><strong>Jawaban:</strong> <code>${this._escapeHtml(obj.hintJawaban)}</code></div></div>`;
+        const decodedJaw = jawUnlocked ? this.quest.getDecodedHintJawaban(obj) : '';
+        if (jawUnlocked && decodedJaw) {
+          calloutHtml += `<div class="obj-hint-callout"><span class="obj-hint-icon">🔑</span><div class="obj-hint-text"><strong>Jawaban:</strong> <code>${this._escapeHtml(decodedJaw)}</code></div></div>`;
         }
 
         let analysisHtml = '';
@@ -898,7 +899,7 @@ class J6AppController {
           lines.push(`[${lvl.id}.${i + 1} Materi] ${o.hintMateri}`);
         }
         if (this.quest.isHintUnlocked(lvl.id, o.id, 'jawaban')) {
-          lines.push(`[${lvl.id}.${i + 1} Jawaban] ${o.hintJawaban}`);
+          lines.push(`[${lvl.id}.${i + 1} Jawaban] ${this.quest.getDecodedHintJawaban(o)}`);
         }
       });
       if (codeBlock) codeBlock.textContent = lines.join('\n');
@@ -1085,33 +1086,38 @@ class J6AppController {
     if (!container) return;
     container.innerHTML = '';
 
-    this.quest.questions.forEach(q => {
-      const chosen = this.quest.quizAnswers[q.num] || '';
+    const seedKey = (this.student && this.student.npm) ? `${this.student.npm}_j6` : 'guest_j6';
+    const shuffled = this.quest.getShuffledQuizQuestions(seedKey);
+
+    shuffled.forEach(q => {
+      const chosenOrig = this.quest.quizAnswers[q.num] || '';
       const card = document.createElement('div');
-      card.className = `quiz-q-card ${chosen ? 'answered' : ''}`;
+      card.className = `quiz-q-card ${chosenOrig ? 'answered' : ''}`;
       card.id = `quizCard_${q.num}`;
 
       let optsHtml = '';
       ['A', 'B', 'C', 'D'].forEach(letter => {
-        const checked = chosen === letter ? 'checked' : '';
-        const selectedCls = chosen === letter ? 'selected' : '';
+        const origLetter = q.optionMap[letter];
+        const checked = chosenOrig === origLetter ? 'checked' : '';
+        const selectedCls = chosenOrig === origLetter ? 'selected' : '';
         optsHtml += `
           <label class="quiz-opt-label ${selectedCls}">
             <input type="radio" name="j6_q_${q.num}" value="${letter}" ${checked} ${this.quest.quizSubmitted ? 'disabled' : ''}>
-            <span><strong>${letter}.</strong> ${this._escapeHtml(q.options[letter])}</span>
+            <span><strong>${letter}.</strong> ${this._escapeHtml(q.displayOptions[letter])}</span>
           </label>
         `;
       });
 
       card.innerHTML = `
-        <span class="quiz-q-num">Soal ${q.num} • 5 Poin</span>
+        <span class="quiz-q-num">Soal ${q.displayIndex} • 5 Poin</span>
         <div class="quiz-q-text">${this._escapeHtml(q.question)}</div>
         <div class="quiz-options-list">${optsHtml}</div>
       `;
 
       card.querySelectorAll(`input[name="j6_q_${q.num}"]`).forEach(radio => {
         radio.addEventListener('change', (e) => {
-          this.quest.setQuizAnswer(q.num, e.target.value);
+          const origLetter = q.optionMap[e.target.value];
+          this.quest.setQuizAnswer(q.num, origLetter);
           card.classList.add('answered');
           card.querySelectorAll('.quiz-opt-label').forEach(lbl => lbl.classList.remove('selected'));
           e.target.closest('.quiz-opt-label')?.classList.add('selected');
@@ -1135,7 +1141,7 @@ class J6AppController {
     if (el) el.textContent = `${answered} / ${this.quest.questions.length} Terjawab`;
   }
 
-  handleSubmitLevel6Quiz() {
+  async handleSubmitLevel6Quiz() {
     if (this.quest.quizSubmitted) {
       this.showFinalVictory();
       return;
@@ -1148,7 +1154,7 @@ class J6AppController {
       }
     }
 
-    const res = this.quest.submitLevel6Quiz();
+    const res = await this.quest.submitLevel6Quiz();
     this.sound.playLevelVictory();
     this.renderLevelMap();
     this.renderCurrentMission();
@@ -1355,15 +1361,16 @@ class J6AppController {
     this.openModal('modalAsprakPortal');
   }
 
-  getMasterPin() {
-    return localStorage.getItem('ltd_asprak_master_pin') || ASPRAK_MASTER_PIN;
+  getMasterPinHash() {
+    return localStorage.getItem('ltd_asprak_master_pin_hash') || ASPRAK_MASTER_PIN_HASH;
   }
 
-  verifyAsprakPin() {
+  async verifyAsprakPin() {
     const pinIn = document.getElementById('inputAsprakPin');
     const errEl = document.getElementById('asprakPinError');
     const entered = pinIn ? pinIn.value.trim() : '';
-    if (entered === this.getMasterPin()) {
+    const enteredHash = entered && window.OSQSecurity ? await window.OSQSecurity.sha256Hex(entered) : '';
+    if (enteredHash && enteredHash === this.getMasterPinHash()) {
       this.isAsprakAuthenticated = true;
       errEl?.classList.add('hidden');
       document.getElementById('asprakAuthView')?.classList.add('hidden');
@@ -1544,12 +1551,14 @@ class J6AppController {
     }
     const btnSavePin = document.getElementById('btnSaveMasterPin');
     if (btnSavePin && !btnSavePin._bound) {
-      btnSavePin.addEventListener('click', () => {
+      btnSavePin.addEventListener('click', async () => {
         const inputNew = document.getElementById('inputNewMasterPin');
         const feedback = document.getElementById('pinChangeFeedback');
         const val = inputNew ? inputNew.value.trim() : '';
-        if (val.length >= 4) {
-          localStorage.setItem('ltd_asprak_master_pin', val);
+        if (val.length >= 4 && window.OSQSecurity) {
+          const newHash = await window.OSQSecurity.sha256Hex(val);
+          localStorage.setItem('ltd_asprak_master_pin_hash', newHash);
+          localStorage.removeItem('ltd_asprak_master_pin');
           if (feedback) {
             feedback.textContent = '✅ PIN Master berhasil diubah!';
             feedback.style.color = '#10b981';
