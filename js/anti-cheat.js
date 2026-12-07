@@ -1,9 +1,13 @@
 /**
- * OS-QUEST Anti-Inspect & Anti-Copy Protection
+ * OS-QUEST Anti-Inspect, Anti-Copy & Violation Logger
  * Laboratorium Teknik Digital
  */
 
 (function () {
+  const PENDING_KEY = 'osq_pending_violations';
+  const FALLBACK_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwsYhSXrbdK41ta3ySUVVe2-HUd4fGPvk7D75jhaAogg2niAlax9Oh83gOf0qMWAt2J/exec';
+  const lastEventTime = {};
+
   // Pure-JS SHA-256 fallback + WebCrypto helper
   async function sha256Hex(str) {
     if (window.crypto && window.crypto.subtle) {
@@ -63,7 +67,6 @@
     return result;
   }
 
-  // Decode obfuscated hint string (UTF-8 safe)
   function decodeHint(encoded) {
     if (!encoded) return '';
     try {
@@ -79,9 +82,100 @@
     }
   }
 
+  function getWebhookUrl() {
+    if (window.app && typeof window.app.getSheetsWebhookUrl === 'function') {
+      return window.app.getSheetsWebhookUrl();
+    }
+    return localStorage.getItem('ltd_sheets_webhook_url_j6') || localStorage.getItem('ltd_sheets_webhook_url') || FALLBACK_WEBHOOK_URL;
+  }
+
+  function sendViolationToSheets(payload) {
+    const url = getWebhookUrl();
+    if (!url || typeof fetch !== 'function') return;
+    fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-cache',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  function getCurrentModuleName() {
+    return window.location.pathname.includes('judul6') ? 'Judul 6' : 'Judul 2';
+  }
+
+  function recordViolation(reason) {
+    if (window.app && (window.app.isAsprakAuthenticated || window.app.isPreviewMode)) return;
+
+    const now = Date.now();
+    if (lastEventTime[reason] && (now - lastEventTime[reason] < 10000)) {
+      return; // Cooldown 10s per reason
+    }
+    lastEventTime[reason] = now;
+
+    const app = window.app;
+    const isLoggedIn = Boolean(app && app.student && app.student.npm && app.student.npm !== 'ASPRAK-PREVIEW');
+    const modName = getCurrentModuleName();
+
+    if (isLoggedIn) {
+      const lvl = app.quest && typeof app.quest.getCurrentLevel === 'function' ? app.quest.getCurrentLevel() : null;
+      sendViolationToSheets({
+        sheetName: 'Log_Pelanggaran',
+        timestamp: new Date().toLocaleString('id-ID'),
+        npm: app.student.npm,
+        name: app.student.name,
+        class: app.student.class || '-',
+        module: modName,
+        level: lvl ? `Level ${lvl.id}` : '-',
+        reason: reason,
+        userAgent: navigator.userAgent.slice(0, 120)
+      });
+    } else {
+      // Save pending violation before login; will be flushed with NPM when student logs in
+      let pending = [];
+      try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) {}
+      pending.push({
+        timestamp: new Date().toLocaleString('id-ID'),
+        module: modName,
+        level: 'Halaman Login (Sebelum Login)',
+        reason: `${reason} [Sebelum Login]`,
+        userAgent: navigator.userAgent.slice(0, 120)
+      });
+      if (pending.length > 20) pending = pending.slice(-20);
+      localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+    }
+  }
+
+  function flushPendingViolations(student, moduleName, levelLabel) {
+    if (!student || !student.npm || student.npm === 'ASPRAK-PREVIEW') return;
+    let pending = [];
+    try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) {}
+    if (!pending.length) return;
+    localStorage.removeItem(PENDING_KEY);
+
+    pending.forEach((item, idx) => {
+      setTimeout(() => {
+        sendViolationToSheets({
+          sheetName: 'Log_Pelanggaran',
+          timestamp: item.timestamp,
+          npm: student.npm,
+          name: student.name,
+          class: student.class || '-',
+          module: item.module || moduleName,
+          level: item.level || levelLabel || 'Halaman Login',
+          reason: item.reason,
+          userAgent: item.userAgent || ''
+        });
+      }, idx * 200);
+    });
+  }
+
   window.OSQSecurity = {
     sha256Hex,
-    decodeHint
+    decodeHint,
+    recordViolation,
+    flushPendingViolations
   };
 
   // Block right-click context menu
@@ -90,7 +184,7 @@
     e.preventDefault();
   });
 
-  // Block DevTools & View-Source shortcuts
+  // Block DevTools & View-Source shortcuts + log violation
   document.addEventListener('keydown', (e) => {
     if (window.app && (window.app.isAsprakAuthenticated || window.app.isPreviewMode)) return;
 
@@ -99,14 +193,17 @@
 
     if (key === 'F12') {
       e.preventDefault();
+      recordViolation('Menekan Shortcut F12 (Inspect)');
       return false;
     }
     if (ctrlOrMeta && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) {
       e.preventDefault();
+      recordViolation(`Menekan Shortcut Ctrl+Shift+${key} (DevTools)`);
       return false;
     }
-    if (ctrlOrMeta && ['U'].includes(key)) {
+    if (ctrlOrMeta && key === 'U') {
       e.preventDefault();
+      recordViolation('Menekan Shortcut Ctrl+U (View Source)');
       return false;
     }
     if (ctrlOrMeta && key === 'S') {
@@ -160,15 +257,12 @@
   `;
   document.head.appendChild(style);
 
-  // Detect docked DevTools on desktop viewports
+  // Detect docked DevTools on desktop viewports (active on BOTH login screen & workspace)
   function checkDevTools() {
     if (window.app && (window.app.isAsprakAuthenticated || window.app.isPreviewMode)) {
       document.getElementById('osqDevtoolsOverlay')?.classList.add('hidden');
       return;
     }
-    // Only check when inside active workspace (not on login) and desktop screen
-    const ws = document.getElementById('viewWorkspace');
-    if (!ws || ws.classList.contains('hidden')) return;
     if (window.innerWidth < 768) return;
 
     const widthDiff = window.outerWidth - window.innerWidth;
@@ -177,6 +271,7 @@
 
     let overlay = document.getElementById('osqDevtoolsOverlay');
     if (isOpen) {
+      recordViolation('Membuka Developer Tools / Inspect');
       if (!overlay) {
         overlay = document.createElement('div');
         overlay.id = 'osqDevtoolsOverlay';
@@ -184,7 +279,7 @@
           <div style="font-size:48px;margin-bottom:12px;">🛡️</div>
           <h2 style="color:#ef4444;margin-bottom:8px;">Developer Tools / Inspect Terdeteksi!</h2>
           <p style="max-width:460px;color:#cbd5e1;font-size:14px;line-height:1.6;">
-            Penggunaan Inspect Element / Developer Tools dilarang selama ujian berlangsung. Silakan tutup Developer Tools untuk melanjutkan pengerjaan Post-Test.
+            Penggunaan Inspect Element / Developer Tools dilarang. Aktivitas ini telah dicatat. Silakan tutup Developer Tools untuk melanjutkan.
           </p>
         `;
         document.body.appendChild(overlay);

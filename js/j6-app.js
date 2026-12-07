@@ -299,6 +299,10 @@ class J6AppController {
     this.renderFileTree();
     this.updateHeaderStats();
     this.syncAsprakRecord();
+    if (window.OSQSecurity && typeof window.OSQSecurity.flushPendingViolations === 'function') {
+      const cur = this.quest.getCurrentLevel();
+      window.OSQSecurity.flushPendingViolations(this.student, 'Judul 6', cur ? `Level ${cur.id}` : 'Level 1');
+    }
     this.sound.playSuccessTone();
   }
 

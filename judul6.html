@@ -647,6 +647,24 @@ function doPost(e) {
       sheet = doc.insertSheet(targetName);
     }
 
+    // Jika data adalah Log Pelanggaran (Inspect / DevTools), tambahkan baris baru tanpa menimpa
+    if (targetName === "Log_Pelanggaran") {
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow([
+          "Waktu", "NPM", "Nama Praktikan", "Kelas",
+          "Modul", "Level", "Pelanggaran / Aktivitas", "Perangkat"
+        ]);
+        sheet.getRange(1, 1, 1, 8).setFontWeight("bold");
+      }
+      sheet.appendRow([
+        data.timestamp || new Date().toLocaleString("id-ID"),
+        data.npm || "-", data.name || "-", data.class || "-",
+        data.module || "-", data.level || "-", data.reason || "Inspect", data.userAgent || ""
+      ]);
+      return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
         "Waktu Submit", "NPM", "Nama Praktikan", "Kelas",
@@ -925,11 +943,11 @@ function doPost(e) {
   </div>
 
   <!-- Scripts -->
-  <script src="js/anti-cheat.js?v=10"></script>
-  <script src="js/vfs.js?v=10"></script>
-  <script src="js/terminal.js?v=10"></script>
-  <script src="js/j6-levels.js?v=10"></script>
-  <script src="js/j6-terminal.js?v=10"></script>
-  <script src="js/j6-app.js?v=10"></script>
+  <script src="js/anti-cheat.js?v=11"></script>
+  <script src="js/vfs.js?v=11"></script>
+  <script src="js/terminal.js?v=11"></script>
+  <script src="js/j6-levels.js?v=11"></script>
+  <script src="js/j6-terminal.js?v=11"></script>
+  <script src="js/j6-app.js?v=11"></script>
 </body>
 </html>

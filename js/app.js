@@ -288,6 +288,10 @@ class AppController {
     this.renderFileTree();
     this.updateHeaderStats();
     this.syncAsprakRecord();
+    if (window.OSQSecurity && typeof window.OSQSecurity.flushPendingViolations === 'function') {
+      const cur = this.quest.getCurrentLevel();
+      window.OSQSecurity.flushPendingViolations(this.student, 'Judul 2', cur ? `Level ${cur.id}` : 'Level 1');
+    }
     this.sound.playSuccessTone();
   }
 
