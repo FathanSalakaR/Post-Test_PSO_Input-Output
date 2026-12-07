@@ -267,7 +267,7 @@
 
     const widthDiff = window.outerWidth - window.innerWidth;
     const heightDiff = window.outerHeight - window.innerHeight;
-    const isOpen = widthDiff > 220 || heightDiff > 220;
+    const isOpen = widthDiff > 160 || heightDiff > 160;
 
     let overlay = document.getElementById('osqDevtoolsOverlay');
     if (isOpen) {
