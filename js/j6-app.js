@@ -208,6 +208,25 @@ class J6AppController {
       return;
     }
 
+    const letterCount = (name.match(/[a-zA-Z]/g) || []).length;
+    if (name.length < 4 || letterCount < 3 || !/^[a-zA-Z\s.'-]+$/.test(name)) {
+      if (errEl) {
+        errEl.textContent = 'Nama lengkap tidak valid! Minimal 4 karakter huruf asli (contoh: Fathan Salaka).';
+        errEl.classList.remove('hidden');
+      }
+      this.sound.playErrorTone();
+      return;
+    }
+
+    if (!/^\d{10}$/.test(npm)) {
+      if (errEl) {
+        errEl.textContent = 'NPM tidak valid! Wajib 10 digit angka (contoh: 2515061015).';
+        errEl.classList.remove('hidden');
+      }
+      this.sound.playErrorTone();
+      return;
+    }
+
     await this._fetchRemoteClassCodes();
     this.classCodes = this._loadClassCodes();
     const expectedCode = (this.classCodes[kelas] || DEFAULT_CLASS_CODES[kelas] || '').trim().toUpperCase();
@@ -229,6 +248,14 @@ class J6AppController {
 
     const prevNpm = localStorage.getItem('osquest_j6_student_npm');
     const prevName = localStorage.getItem('osquest_j6_student_name');
+    if (prevNpm && prevNpm !== npm && prevNpm !== 'ASPRAK-PREVIEW') {
+      if (errEl) {
+        errEl.textContent = `Perangkat ini sedang terikat sesi NPM ${prevNpm} (${prevName || '-'}). Tidak diperbolehkan berganti NPM pada perangkat yang sama tanpa ACC Asprak.`;
+        errEl.classList.remove('hidden');
+      }
+      this.sound.playErrorTone();
+      return;
+    }
     const isDifferentUser = !prevNpm || prevNpm !== npm || prevName !== name;
 
     // Cek apakah ada sisa timer aktif untuk NPM ini agar refresh browser tidak me-reset waktu 30 menit
@@ -504,6 +531,8 @@ class J6AppController {
         localStorage.removeItem('osquest_j6_asprak_records');
         localStorage.removeItem('osquest_j6_expired_npms');
         localStorage.removeItem('osquest_j6_deadlines');
+        localStorage.removeItem('osquest_j6_student_npm');
+        localStorage.removeItem('osquest_j6_student_name');
         this.syncAsprakRecord();
         this.renderAsprakTable();
         this.renderBarChart();

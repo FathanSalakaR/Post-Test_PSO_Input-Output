@@ -214,6 +214,25 @@ class AppController {
       return;
     }
 
+    const letterCount = (name.match(/[a-zA-Z]/g) || []).length;
+    if (name.length < 4 || letterCount < 3 || !/^[a-zA-Z\s.'-]+$/.test(name)) {
+      if (errEl) {
+        errEl.textContent = 'Nama lengkap tidak valid! Minimal 4 karakter huruf asli (contoh: Muhammad Fikri).';
+        errEl.classList.remove('hidden');
+      }
+      this.sound.playErrorTone ? this.sound.playErrorTone() : null;
+      return;
+    }
+
+    if (!/^\d{10}$/.test(npm)) {
+      if (errEl) {
+        errEl.textContent = 'NPM tidak valid! Wajib 10 digit angka (contoh: 2515061015).';
+        errEl.classList.remove('hidden');
+      }
+      this.sound.playErrorTone ? this.sound.playErrorTone() : null;
+      return;
+    }
+
     // Sinkronkan kode kelas terbaru dari server (jika tersedia) lalu muat dari localStorage
     await this._fetchRemoteClassCodes();
     this.classCodes = this._loadClassCodes();
